@@ -4,27 +4,6 @@ namespace CKCharaDataEditor.Models.Pet
 {
     public class PetResource
     {
-        public static readonly Dictionary<int, (PetType PetId, string objectName, PetBattleType PetBattleType, bool HasMultiColor)> PetDic = new()
-        {
-            { (int)PetType.PetDog, (PetType.PetDog,PetType.PetDog.ToString(), PetBattleType.Melee,true) },
-            { (int)PetType.PetCat, (PetType.PetCat, PetType.PetCat.ToString(), PetBattleType.Range, true) },
-            { (int)PetType.PetBird, (PetType.PetBird, PetType.PetBird.ToString(), PetBattleType.Buff, true) },
-            { (int)PetType.PetSlimeBlob, (PetType.PetSlimeBlob, PetType.PetSlimeBlob.ToString(), PetBattleType.Melee, false) },
-            { (int)PetType.PetBunny, (PetType.PetBunny, PetType.PetBunny.ToString(), PetBattleType.Range, true) },
-            { (int)PetType.PetSlipperySlimeBlob, (PetType.PetSlipperySlimeBlob, PetType.PetSlipperySlimeBlob.ToString(), PetBattleType.Melee, false) },
-            { (int)PetType.PetPoisonSlimeBlob, (PetType.PetPoisonSlimeBlob, PetType.PetPoisonSlimeBlob.ToString(), PetBattleType.Melee, false) },
-            { (int)PetType.PetLavaSlimeBlob, (PetType.PetLavaSlimeBlob, PetType.PetLavaSlimeBlob.ToString(), PetBattleType.Melee, false) },
-            { (int)PetType.PetPrinceSlimeBlob, (PetType.PetPrinceSlimeBlob, PetType.PetPrinceSlimeBlob.ToString(), PetBattleType.Melee, false) },
-            { (int)PetType.PetMoth, (PetType.PetMoth, PetType.PetMoth.ToString(), PetBattleType.Buff, true) },
-            { (int)PetType.PetTardigrade, (PetType.PetTardigrade, PetType.PetTardigrade.ToString(), PetBattleType.Melee, true) },
-            { (int)PetType.PetMagic, (PetType.PetMagic, PetType.PetMagic.ToString(), PetBattleType.Buff, false) },
-            { (int)PetType.PetElectric, (PetType.PetElectric, PetType.PetElectric.ToString(), PetBattleType.Melee, false) },
-            { (int)PetType.PetWarlock, (PetType.PetWarlock, PetType.PetWarlock.ToString(), PetBattleType.Buff, true) },
-            { (int)PetType.PetFrog, (PetType.PetFrog, PetType.PetFrog.ToString(), PetBattleType.Buff, true) },
-            { (int)PetType.PetMeleeCat, (PetType.PetMeleeCat, PetType.PetMeleeCat.ToString(), PetBattleType.Buff, true) },
-            { (int)PetType.PetAzeosJr, (PetType.PetAzeosJr, PetType.PetAzeosJr.ToString(), PetBattleType.Range, false) },
-        };
-
         /// <summary>
         /// TalentIdに対応するBattleTypeごとのTalent名称と効果量説明文
         /// </summary>
@@ -130,50 +109,52 @@ namespace CKCharaDataEditor.Models.Pet
             { (PetType.PetWarlock,PetColor.Color_6) ,"赤(Red)" },
             { (PetType.PetWarlock,PetColor.Color_7) ,"黄(Yellow)" },
             { (PetType.PetFrog,PetColor.Color_0) ,"緑(Default)" },
-            { (PetType.PetFrog,PetColor.Color_1) ,"深緑" },
-            { (PetType.PetFrog,PetColor.Color_2) ,"翡翠" },
-            { (PetType.PetFrog,PetColor.Color_3) ,"青" },
-            { (PetType.PetFrog,PetColor.Color_4) ,"灰" },
-            { (PetType.PetFrog,PetColor.Color_5) ,"白" },
-            { (PetType.PetFrog,PetColor.Color_6) ,"紫" },
-            { (PetType.PetFrog,PetColor.Color_7) ,"黄" },
+            { (PetType.PetFrog,PetColor.Color_1) ,"深緑(Swanp)" },
+            { (PetType.PetFrog,PetColor.Color_2) ,"翡翠(River)" },
+            { (PetType.PetFrog,PetColor.Color_3) ,"青(Ocean)" },
+            { (PetType.PetFrog,PetColor.Color_4) ,"灰(Mountain)" },
+            { (PetType.PetFrog,PetColor.Color_5) ,"白(Beach)" },
+            { (PetType.PetFrog,PetColor.Color_6) ,"紫(Space)" },
+            { (PetType.PetFrog,PetColor.Color_7) ,"黄(Desert)" },
             { (PetType.PetMeleeCat,PetColor.Color_0) ,"桃(Default)" },
-            { (PetType.PetMeleeCat,PetColor.Color_1) ,"青" },
-            { (PetType.PetMeleeCat,PetColor.Color_2) ,"黄" },
-            { (PetType.PetMeleeCat,PetColor.Color_3) ,"緑" },
-            { (PetType.PetMeleeCat,PetColor.Color_4) ,"茶" },
-            { (PetType.PetMeleeCat,PetColor.Color_5) ,"白" },
-            { (PetType.PetMeleeCat,PetColor.Color_6) ,"紫" },
-            { (PetType.PetMeleeCat,PetColor.Color_7) ,"深緑" },
+            { (PetType.PetMeleeCat,PetColor.Color_1) ,"青(Blue)" },
+            { (PetType.PetMeleeCat,PetColor.Color_2) ,"黄(Yellow)" },
+            { (PetType.PetMeleeCat,PetColor.Color_3) ,"緑(Green)" },
+            { (PetType.PetMeleeCat,PetColor.Color_4) ,"茶(Brown)" },
+            { (PetType.PetMeleeCat,PetColor.Color_5) ,"白(White)" },
+            { (PetType.PetMeleeCat,PetColor.Color_6) ,"紫(Purple)" },
+            { (PetType.PetMeleeCat,PetColor.Color_7) ,"深緑(Teal)" },
             { (PetType.PetSlimeBlob,PetColor.Color_0) ,"----" },
             { (PetType.PetSlipperySlimeBlob,PetColor.Color_0) ,"----" },
             { (PetType.PetPoisonSlimeBlob,PetColor.Color_0) ,"----" },
             { (PetType.PetLavaSlimeBlob,PetColor.Color_0) ,"----" },
             { (PetType.PetPrinceSlimeBlob,PetColor.Color_0) ,"----" },
             { (PetType.PetMagic,PetColor.Color_0) ,"薄緑(Default)" },
-            { (PetType.PetMagic,PetColor.Color_1) ,"水" },
-            { (PetType.PetMagic,PetColor.Color_2) ,"青" },
-            { (PetType.PetMagic,PetColor.Color_3) ,"緑" },
-            { (PetType.PetMagic,PetColor.Color_4) ,"紫" },
-            { (PetType.PetMagic,PetColor.Color_5) ,"黄" },
-            { (PetType.PetMagic,PetColor.Color_6) ,"白" },
-            { (PetType.PetMagic,PetColor.Color_7) ,"赤" },
+            { (PetType.PetMagic,PetColor.Color_1) ,"水(Aqua)" },
+            { (PetType.PetMagic,PetColor.Color_2) ,"青(Blue)" },
+            { (PetType.PetMagic,PetColor.Color_3) ,"緑(Green)" },
+            { (PetType.PetMagic,PetColor.Color_4) ,"紫(Purple)" },
+            { (PetType.PetMagic,PetColor.Color_5) ,"黄(Yellow)" },
+            { (PetType.PetMagic,PetColor.Color_6) ,"白(White)" },
+            { (PetType.PetMagic,PetColor.Color_7) ,"赤(Red)" },
             { (PetType.PetElectric,PetColor.Color_0) ,"灰(Default)" },
-            { (PetType.PetElectric,PetColor.Color_1) ,"黒" },
-            { (PetType.PetElectric,PetColor.Color_2) ,"白" },
-            { (PetType.PetElectric,PetColor.Color_3) ,"茶" },
-            { (PetType.PetElectric,PetColor.Color_4) ,"赤" },
-            { (PetType.PetElectric,PetColor.Color_5) ,"青" },
-            { (PetType.PetElectric,PetColor.Color_6) ,"紫" },
-            { (PetType.PetElectric,PetColor.Color_7) ,"緑" },
+            { (PetType.PetElectric,PetColor.Color_1) ,"黒(Black)" },
+            { (PetType.PetElectric,PetColor.Color_2) ,"白(White)" },
+            { (PetType.PetElectric,PetColor.Color_3) ,"茶(Brown)" },
+            { (PetType.PetElectric,PetColor.Color_4) ,"赤(Red)" },
+            { (PetType.PetElectric,PetColor.Color_5) ,"青(Blue)" },
+            { (PetType.PetElectric,PetColor.Color_6) ,"紫(Purple)" },
+            { (PetType.PetElectric,PetColor.Color_7) ,"緑(Green)" },
             { (PetType.PetAzeosJr,PetColor.Color_0) ,"黄(Default)" },
             { (PetType.PetAzeosJr,PetColor.Color_1) ,"白金(Easter)" },
-            { (PetType.PetAzeosJr,PetColor.Color_2) ,"緑" },
-            { (PetType.PetAzeosJr,PetColor.Color_3) ,"白緑2" },
-            { (PetType.PetAzeosJr,PetColor.Color_4) ,"紫" },
-            { (PetType.PetAzeosJr,PetColor.Color_5) ,"青" },
-            { (PetType.PetAzeosJr,PetColor.Color_6) ,"赤" },
-            { (PetType.PetAzeosJr,PetColor.Color_7) ,"深緑" },
+            { (PetType.PetAzeosJr,PetColor.Color_2) ,"緑(Green)" },
+            { (PetType.PetAzeosJr,PetColor.Color_3) ,"白緑2(Brazileos)" },
+            { (PetType.PetAzeosJr,PetColor.Color_4) ,"紫(Purple)" },
+            { (PetType.PetAzeosJr,PetColor.Color_5) ,"青(FizzyPop)" },
+            { (PetType.PetAzeosJr,PetColor.Color_6) ,"赤(Red)" },
+            { (PetType.PetAzeosJr,PetColor.Color_7) ,"深緑(Teal)" },
+            { (PetType.PetMomo, PetColor.Color_0) ,"黒(Default)" },
+            { (PetType.PetDave, PetColor.Color_0) ,"黒(Default)" },
         };
 
         public static IReadOnlyDictionary<PetType, PetBattleType> BattleType
@@ -196,6 +177,8 @@ namespace CKCharaDataEditor.Models.Pet
                 { PetType.PetFrog, PetBattleType.Range},
                 { PetType.PetMeleeCat, PetBattleType.Melee},
                 { PetType.PetAzeosJr, PetBattleType.Range},
+                { PetType.PetMomo, PetBattleType.Melee},
+                { PetType.PetDave, PetBattleType.Range},
             };
 
         public static readonly PetType[] ColorSelectablePets =
@@ -213,6 +196,52 @@ namespace CKCharaDataEditor.Models.Pet
             PetType.PetMeleeCat,
             PetType.PetAzeosJr,
         ];
+
+        public static IReadOnlyList<string> ValidateDefinitions()
+        {
+            List<string> errors = [];
+            var petTypes = Enum.GetValues<PetType>().ToHashSet();
+            var colors = Enum.GetValues<PetColor>().ToHashSet();
+            var selectablePets = ColorSelectablePets.ToHashSet();
+
+            foreach (var group in ColorSelectablePets.GroupBy(petType => petType))
+            {
+                if (!petTypes.Contains(group.Key))
+                    errors.Add($"ColorSelectablePets: 未定義のペット種類 {group.Key} です。");
+                if (group.Count() > 1)
+                    errors.Add($"ColorSelectablePets: {group.Key} が重複しています。");
+            }
+
+            foreach (var petType in petTypes)
+            {
+                if (!BattleType.TryGetValue(petType, out var battleType))
+                    errors.Add($"BattleType: {petType} の戦闘タイプがありません。");
+                else if (battleType is not (PetBattleType.Melee or PetBattleType.Range or PetBattleType.Buff))
+                    errors.Add($"BattleType: {petType} の戦闘タイプ {battleType} は無効です。");
+
+                var requiredColors = selectablePets.Contains(petType) ? colors : [PetColor.Color_0];
+                foreach (var color in requiredColors)
+                {
+                    if (!ColorDict.ContainsKey((petType, color)))
+                        errors.Add($"ColorDict: {petType}, {color} の定義がありません。");
+                }
+            }
+
+            foreach (var petType in BattleType.Keys.Where(petType => !petTypes.Contains(petType)))
+                errors.Add($"BattleType: 未定義のペット種類 {petType} です。");
+
+            foreach (var (petType, color) in ColorDict.Keys)
+            {
+                if (!petTypes.Contains(petType))
+                    errors.Add($"ColorDict: 未定義のペット種類 {petType}, {color} です。");
+                if (!colors.Contains(color))
+                    errors.Add($"ColorDict: {petType} の色 {color} は未定義です。");
+                if (petTypes.Contains(petType) && color != PetColor.Color_0 && !selectablePets.Contains(petType))
+                    errors.Add($"ColorSelectablePets: {petType} に {color} が定義されていますが、色選択対象に含まれていません。");
+            }
+
+            return errors;
+        }
 
         public static readonly List<PetTalent> DefaultTalents = Enumerable.Repeat(new PetTalent(2, 0), 9).ToList();
 

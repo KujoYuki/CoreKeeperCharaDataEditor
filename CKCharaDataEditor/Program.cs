@@ -1,4 +1,5 @@
 using CKCharaDataEditor.Forms;
+using CKCharaDataEditor.Models.Pet;
 
 namespace CKCharaDataEditor
 {
@@ -28,6 +29,15 @@ namespace CKCharaDataEditor
             {
                 Application.ThreadException += Application_ThreadException;
                 AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+                if (IsDeveloper)
+                {
+                    var errors = PetResource.ValidateDefinitions();
+                    if (errors.Count > 0)
+                    {
+                        MessageBox.Show(string.Join(Environment.NewLine, errors), "ペット定義の整合性エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                }
                 Application.Run(new Form1());
             }
             catch (Exception ex)

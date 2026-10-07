@@ -9,22 +9,18 @@ namespace CKCharaDataEditor.Controls
 {
     public partial class PetEditControl : UserControl
     {
-        private FileManager _fileManager = null!;
         private const int TalentSlotCount = 9;
+        private bool _loadingPet;
+        private Pet? _pet;
+        private PetType? _colorPetType;
 
         public PetEditControl()
         {
             InitializeComponent();
-            if (!DesignMode)
-            {
-                _fileManager = FileManager.Instance;
-                LoadPetKind();
-            }
+            Enabled = false;
         }
 
         private PetBattleType _battleType = PetBattleType.Undefined;
-
-        private Pet _pet = Pet.Default;
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -34,14 +30,10 @@ namespace CKCharaDataEditor.Controls
             {
                 return AssemblePetParameters();
             }
-            set
-            {
-                _pet = value;
-                LoadPet(value!);
-            }
+            set => LoadPet(value);
         }
 
-        private void InitializePetKindComboBox()
+        private void InitializePetKindComboBox(ItemCatalogCollection catalog)
         {
             petKindComboBox.Items.Clear();
             var petKinds = Enum.GetValues<PetType>();
@@ -49,8 +41,8 @@ namespace CKCharaDataEditor.Controls
             {
                 int objectId = (int)petKind;
                 petKindComboBox.Items.Add(
-                    _fileManager.LocalizationData.TryGetValue(objectId, out var translateResources)
-                        ? translateResources.DisplayName
+                    catalog.ById.TryGetValue(objectId, out var catalogItem) && !string.IsNullOrEmpty(catalogItem.DisplayString)
+                        ? catalogItem.DisplayString
                         : petKind.ToString()
                 );
             }
@@ -58,6 +50,11 @@ namespace CKCharaDataEditor.Controls
 
         private void InitializePetColorComboBox(PetType petType)
         {
+            if (_colorPetType == petType)
+            {
+                return;
+            }
+            _colorPetType = null;
             petColorComboBox.Items.Clear();
             if (PetResource.ColorSelectablePets.Contains(petType))
             {
@@ -71,6 +68,7 @@ namespace CKCharaDataEditor.Controls
                 petColorComboBox.Items.Add(PetResource.ColorDict[(petType, PetColor.Color_0)]);
             }
             petColorComboBox.SelectedIndex = 0;
+            _colorPetType = petType;
         }
 
         private void UpdateBattleType(PetType petType)
@@ -81,7 +79,7 @@ namespace CKCharaDataEditor.Controls
                 PetBattleType.Melee => "近接",
                 PetBattleType.Range => "遠距離",
                 PetBattleType.Buff => "補助",
-                _ => throw new InvalidOperationException("不正なPetBattleTypeです"),
+                _ => throw new InvalidOperationException("未定義のPetBattleTypeです"),
             };
         }
 
@@ -92,55 +90,109 @@ namespace CKCharaDataEditor.Controls
                 .ToList();
         }
 
+        private List<PetTalentDefine> GetTalentOptions()
+        {
+            return _battleType switch
+            {
+                PetBattleType.Melee or PetBattleType.Range => PetResource.TalentDescriptionDict
+                    .Select(entry => new PetTalentDefine(entry.Id, entry.MeleeRangeDisplayName, entry.MeleeRangeDescription)).ToList(),
+                PetBattleType.Buff => PetResource.TalentDescriptionDict
+                    .Select(entry => new PetTalentDefine(entry.Id, entry.BuffDisplayName, entry.BuffDescription)).ToList(),
+                _ => throw new InvalidOperationException("未定義のPetBattleTypeです"),
+            };
+        }
+
         private void UpdateTalentControlsBattleType()
         {
+            var options = GetTalentOptions();
             foreach (var talentControl in GetOrderedTalentControls())
             {
-                talentControl.BattleType = _battleType;
+                talentControl.LoadTalent(options, talentControl.Talent);
             }
         }
 
-        public void LoadPetKind()
+        public void LoadPetKind(ItemCatalogCollection catalog)
         {
+            ArgumentNullException.ThrowIfNull(catalog);
+            int selectedIndex = petKindComboBox.SelectedIndex;
             petKindComboBox.BeginUpdate();
-            InitializePetKindComboBox();
-            petKindComboBox.EndUpdate();
+            _loadingPet = true;
+            try
+            {
+                InitializePetKindComboBox(catalog);
+                petKindComboBox.SelectedIndex = selectedIndex;
+            }
+            finally
+            {
+                _loadingPet = false;
+                petKindComboBox.EndUpdate();
+            }
         }
 
         public void LoadPet(Pet petItem)
         {
-            if (Pet.IsPet(petItem.objectID))
+            ArgumentNullException.ThrowIfNull(petItem);
+            bool completed = false;
+            try
             {
+                if (!Pet.IsPet(petItem.objectID))
+                {
+                    petItem = Pet.Default;
+                }
+
                 PetType petType = petItem.Type;
-
                 UpdateBattleType(petType);
-                petKindComboBox.SelectedIndex = Array.IndexOf(Enum.GetValues<PetType>(), petItem.Type);
+                _loadingPet = true;
+                try
+                {
+                    petKindComboBox.SelectedIndex = Array.IndexOf(Enum.GetValues<PetType>(), petType);
+                }
+                finally
+                {
+                    _loadingPet = false;
+                }
                 petExpNumeric.Value = petItem.Exp;
-
                 InitializePetColorComboBox(petType);
                 petColorComboBox.SelectedIndex = Convert.ToInt32(petItem.Color);
                 petNameTextBox.Text = petItem.Name;
-
                 LoadPetTalents(petItem.Talents);
+                _pet = petItem;
+                completed = true;
             }
-            else
+            finally
             {
-                PetItem = Pet.Default;
+                if (!completed)
+                {
+                    Enabled = false;
+                }
+            }
+            if (!Enabled)
+            {
+                Enabled = true;
             }
         }
 
         private void LoadPetTalents(List<PetTalent> talents)
         {
             var talentControls = GetOrderedTalentControls();
+            if (talentControls.Count != TalentSlotCount || talents.Count != TalentSlotCount ||
+                !talentControls.Select(control => control.SlotNo).SequenceEqual(Enumerable.Range(0, TalentSlotCount)))
+            {
+                throw new InvalidOperationException("ペットのタレントスロットは0から8までの9個である必要があります。");
+            }
+            var options = GetTalentOptions();
             for (int i = 0; i < TalentSlotCount; i++)
             {
-                talentControls[i].BattleType = _battleType;
-                talentControls[i].Talent = talents[i];
+                talentControls[i].LoadTalent(options, talents[i]);
             }
         }
 
         private void petKindComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (_loadingPet || petKindComboBox.SelectedIndex < 0)
+            {
+                return;
+            }
             var allPetTypes = Enum.GetValues<PetType>();
             var selectedPetType = allPetTypes[petKindComboBox.SelectedIndex];
 
@@ -152,12 +204,7 @@ namespace CKCharaDataEditor.Controls
         private List<PetTalent> GeneratePetTalentLists()
         {
             return GetOrderedTalentControls()
-                .Select(control =>
-                {
-                    var talent = control.Talent;
-                    talent.Talent = (talent.Talent == -1) ? 2 : talent.Talent;
-                    return talent;
-                })
+                .Select(control => control.Talent)
                 .ToList();
         }
 
@@ -165,7 +212,7 @@ namespace CKCharaDataEditor.Controls
         {
             var allPetTypes = Enum.GetValues<PetType>();
 
-            int auxIndex = _pet.Aux.index;
+            int auxIndex = (_pet ?? throw new InvalidOperationException("ペットが初期化されていません。")).Aux.index;
             int objectID = (int)allPetTypes[petKindComboBox.SelectedIndex];
             int petExp = (int)petExpNumeric.Value;
             string keyName = Enum.GetNames<PetType>()[petKindComboBox.SelectedIndex];

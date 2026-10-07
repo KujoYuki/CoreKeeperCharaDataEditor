@@ -1,4 +1,5 @@
-﻿using CKCharaDataEditor.Properties;
+﻿using CKCharaDataEditor.Models.Items;
+using CKCharaDataEditor.Properties;
 using System.Text.RegularExpressions;
 
 namespace CKCharaDataEditor
@@ -9,20 +10,9 @@ namespace CKCharaDataEditor
         private static FileManager? _instance;
         public static FileManager Instance => _instance ??= new FileManager();
 
-		/// <summary>
-		/// Idと表示名の辞書データ
-		/// </summary>
-		public IReadOnlyDictionary<int, (string Key, string DisplayName)> LocalizationData = new Dictionary<int, (string, string)>();
+		public ItemCatalogCollection ItemCatalog { get; private set; } = ItemCatalogCollection.Empty;
 
-		/// <summary>
-		/// Idとオブジェクトキーの辞書データ
-		/// </summary>
-		public IReadOnlyDictionary<int, string> ObjectIdWithKey = new Dictionary<int, string>();
-
-		public IReadOnlyDictionary<string, int> ObjectIdWithKeyReverse = new Dictionary<string, int>();
-
-
-        private FileManager()
+		private FileManager()
         {
             _saveFolder = Settings.Default.SaveFolderPath;
             if (_saveFolder == string.Empty || !Directory.Exists(_saveFolder))
@@ -31,10 +21,8 @@ namespace CKCharaDataEditor
             }
 
             _installFolder = Settings.Default.InstallFolderPath;
-            if (_installFolder == string.Empty || !Directory.Exists(_installFolder))
-            {
-                InstallFolder = InitInstallFolderPath();
-            }
+            InstallFolder = _installFolder == string.Empty || !Directory.Exists(_installFolder)
+                ? InitInstallFolderPath() : _installFolder;
         }
 
         private string _saveFolder = string.Empty;
@@ -65,11 +53,9 @@ namespace CKCharaDataEditor
             {
                 if (Directory.Exists(value))
                 {
+                    ItemCatalog = LanguageLoader.CreateItemCatalog(value);
                     _installFolder = value;
                     Settings.Default.InstallFolderPath = value;
-                    // 言語リソースの初期化
-                    LocalizationData = LanguageLoader.CreateLanguageDictionary(value, out ObjectIdWithKey);
-                    ObjectIdWithKeyReverse = ObjectIdWithKey.ToDictionary(kv => kv.Value, kv => kv.Key);
                 }
             }
         }

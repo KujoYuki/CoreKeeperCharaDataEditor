@@ -19,6 +19,7 @@
         PetFrog = 1264,
         PetMeleeCat = 1267,
         PetAzeosJr = 1270,
-        
+        PetMomo = 18761,
+        PetDave = 18764,
     }
 }

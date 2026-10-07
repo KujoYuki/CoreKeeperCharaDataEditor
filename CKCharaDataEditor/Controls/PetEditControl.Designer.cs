@@ -32,14 +32,14 @@
             label19 = new Label();
             petTalentTableLayoutPanel = new TableLayoutPanel();
             petTalentControl0 = new PetTalentControl();
-            petTalentControl8 = new PetTalentControl();
-            petTalentControl7 = new PetTalentControl();
-            petTalentControl6 = new PetTalentControl();
-            petTalentControl5 = new PetTalentControl();
-            petTalentControl4 = new PetTalentControl();
-            petTalentControl3 = new PetTalentControl();
-            petTalentControl2 = new PetTalentControl();
             petTalentControl1 = new PetTalentControl();
+            petTalentControl2 = new PetTalentControl();
+            petTalentControl3 = new PetTalentControl();
+            petTalentControl4 = new PetTalentControl();
+            petTalentControl5 = new PetTalentControl();
+            petTalentControl6 = new PetTalentControl();
+            petTalentControl7 = new PetTalentControl();
+            petTalentControl8 = new PetTalentControl();
             petNameTextBox = new TextBox();
             label16 = new Label();
             petExpNumeric = new NumericUpDown();
@@ -72,20 +72,20 @@
             // 
             // petTalentTableLayoutPanel
             // 
-            petTalentTableLayoutPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentTableLayoutPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             petTalentTableLayoutPanel.ColumnCount = 3;
             petTalentTableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33222F));
             petTalentTableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.335556F));
             petTalentTableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33222F));
             petTalentTableLayoutPanel.Controls.Add(petTalentControl0, 0, 0);
-            petTalentTableLayoutPanel.Controls.Add(petTalentControl8, 2, 2);
-            petTalentTableLayoutPanel.Controls.Add(petTalentControl7, 1, 2);
-            petTalentTableLayoutPanel.Controls.Add(petTalentControl6, 0, 2);
-            petTalentTableLayoutPanel.Controls.Add(petTalentControl5, 2, 1);
-            petTalentTableLayoutPanel.Controls.Add(petTalentControl4, 1, 1);
-            petTalentTableLayoutPanel.Controls.Add(petTalentControl3, 0, 1);
-            petTalentTableLayoutPanel.Controls.Add(petTalentControl2, 2, 0);
             petTalentTableLayoutPanel.Controls.Add(petTalentControl1, 1, 0);
+            petTalentTableLayoutPanel.Controls.Add(petTalentControl2, 2, 0);
+            petTalentTableLayoutPanel.Controls.Add(petTalentControl3, 0, 1);
+            petTalentTableLayoutPanel.Controls.Add(petTalentControl4, 1, 1);
+            petTalentTableLayoutPanel.Controls.Add(petTalentControl5, 2, 1);
+            petTalentTableLayoutPanel.Controls.Add(petTalentControl6, 0, 2);
+            petTalentTableLayoutPanel.Controls.Add(petTalentControl7, 1, 2);
+            petTalentTableLayoutPanel.Controls.Add(petTalentControl8, 2, 2);
             petTalentTableLayoutPanel.Location = new Point(8, 82);
             petTalentTableLayoutPanel.Name = "petTalentTableLayoutPanel";
             petTalentTableLayoutPanel.RowCount = 3;
@@ -98,92 +98,82 @@
             // petTalentControl0
             // 
             petTalentControl0.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl0.BattleType = Models.Pet.PetBattleType.Undefined;
             petTalentControl0.Location = new Point(3, 3);
             petTalentControl0.Name = "petTalentControl0";
             petTalentControl0.Size = new Size(202, 55);
-            petTalentControl0.SlotNo = 0;
-            petTalentControl0.TabIndex = 9;
+            petTalentControl0.TabIndex = 0;
             // 
-            // petTalentControl8
+            // petTalentControl1
             // 
-            petTalentControl8.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl8.BattleType = Models.Pet.PetBattleType.Undefined;
-            petTalentControl8.Location = new Point(419, 125);
-            petTalentControl8.Name = "petTalentControl8";
-            petTalentControl8.Size = new Size(204, 55);
-            petTalentControl8.SlotNo = 8;
-            petTalentControl8.TabIndex = 8;
-            // 
-            // petTalentControl7
-            // 
-            petTalentControl7.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl7.BattleType = Models.Pet.PetBattleType.Undefined;
-            petTalentControl7.Location = new Point(211, 125);
-            petTalentControl7.Name = "petTalentControl7";
-            petTalentControl7.Size = new Size(202, 55);
-            petTalentControl7.SlotNo = 7;
-            petTalentControl7.TabIndex = 7;
-            // 
-            // petTalentControl6
-            // 
-            petTalentControl6.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl6.BattleType = Models.Pet.PetBattleType.Undefined;
-            petTalentControl6.Location = new Point(3, 125);
-            petTalentControl6.Name = "petTalentControl6";
-            petTalentControl6.Size = new Size(202, 55);
-            petTalentControl6.SlotNo = 6;
-            petTalentControl6.TabIndex = 6;
-            // 
-            // petTalentControl5
-            // 
-            petTalentControl5.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl5.BattleType = Models.Pet.PetBattleType.Undefined;
-            petTalentControl5.Location = new Point(419, 64);
-            petTalentControl5.Name = "petTalentControl5";
-            petTalentControl5.Size = new Size(204, 55);
-            petTalentControl5.SlotNo = 5;
-            petTalentControl5.TabIndex = 5;
-            // 
-            // petTalentControl4
-            // 
-            petTalentControl4.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl4.BattleType = Models.Pet.PetBattleType.Undefined;
-            petTalentControl4.Location = new Point(211, 64);
-            petTalentControl4.Name = "petTalentControl4";
-            petTalentControl4.Size = new Size(202, 55);
-            petTalentControl4.SlotNo = 4;
-            petTalentControl4.TabIndex = 4;
-            // 
-            // petTalentControl3
-            // 
-            petTalentControl3.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl3.BattleType = Models.Pet.PetBattleType.Undefined;
-            petTalentControl3.Location = new Point(3, 64);
-            petTalentControl3.Name = "petTalentControl3";
-            petTalentControl3.Size = new Size(202, 55);
-            petTalentControl3.SlotNo = 3;
-            petTalentControl3.TabIndex = 3;
+            petTalentControl1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentControl1.Location = new Point(211, 3);
+            petTalentControl1.Name = "petTalentControl1";
+            petTalentControl1.Size = new Size(202, 55);
+            petTalentControl1.SlotNo = 1;
+            petTalentControl1.TabIndex = 1;
             // 
             // petTalentControl2
             // 
             petTalentControl2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl2.BattleType = Models.Pet.PetBattleType.Undefined;
             petTalentControl2.Location = new Point(419, 3);
             petTalentControl2.Name = "petTalentControl2";
             petTalentControl2.Size = new Size(204, 55);
             petTalentControl2.SlotNo = 2;
             petTalentControl2.TabIndex = 2;
             // 
-            // petTalentControl1
+            // petTalentControl3
             // 
-            petTalentControl1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            petTalentControl1.BattleType = Models.Pet.PetBattleType.Undefined;
-            petTalentControl1.Location = new Point(211, 3);
-            petTalentControl1.Name = "petTalentControl1";
-            petTalentControl1.Size = new Size(202, 55);
-            petTalentControl1.SlotNo = 1;
-            petTalentControl1.TabIndex = 1;
+            petTalentControl3.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentControl3.Location = new Point(3, 64);
+            petTalentControl3.Name = "petTalentControl3";
+            petTalentControl3.Size = new Size(202, 55);
+            petTalentControl3.SlotNo = 3;
+            petTalentControl3.TabIndex = 3;
+            // 
+            // petTalentControl4
+            // 
+            petTalentControl4.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentControl4.Location = new Point(211, 64);
+            petTalentControl4.Name = "petTalentControl4";
+            petTalentControl4.Size = new Size(202, 55);
+            petTalentControl4.SlotNo = 4;
+            petTalentControl4.TabIndex = 4;
+            // 
+            // petTalentControl5
+            // 
+            petTalentControl5.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentControl5.Location = new Point(419, 64);
+            petTalentControl5.Name = "petTalentControl5";
+            petTalentControl5.Size = new Size(204, 55);
+            petTalentControl5.SlotNo = 5;
+            petTalentControl5.TabIndex = 5;
+            // 
+            // petTalentControl6
+            // 
+            petTalentControl6.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentControl6.Location = new Point(3, 125);
+            petTalentControl6.Name = "petTalentControl6";
+            petTalentControl6.Size = new Size(202, 55);
+            petTalentControl6.SlotNo = 6;
+            petTalentControl6.TabIndex = 6;
+            // 
+            // petTalentControl7
+            // 
+            petTalentControl7.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentControl7.Location = new Point(211, 125);
+            petTalentControl7.Name = "petTalentControl7";
+            petTalentControl7.Size = new Size(202, 55);
+            petTalentControl7.SlotNo = 7;
+            petTalentControl7.TabIndex = 7;
+            //
+            // petTalentControl8
+            //
+            petTalentControl8.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            petTalentControl8.Location = new Point(419, 125);
+            petTalentControl8.Name = "petTalentControl8";
+            petTalentControl8.Size = new Size(204, 55);
+            petTalentControl8.SlotNo = 8;
+            petTalentControl8.TabIndex = 8;
             // 
             // petNameTextBox
             // 
@@ -285,14 +275,14 @@
         private Label label19;
         private TableLayoutPanel petTalentTableLayoutPanel;
         private PetTalentControl petTalentControl0;
-        private PetTalentControl petTalentControl8;
-        private PetTalentControl petTalentControl7;
-        private PetTalentControl petTalentControl6;
-        private PetTalentControl petTalentControl5;
-        private PetTalentControl petTalentControl4;
-        private PetTalentControl petTalentControl3;
-        private PetTalentControl petTalentControl2;
         private PetTalentControl petTalentControl1;
+        private PetTalentControl petTalentControl2;
+        private PetTalentControl petTalentControl3;
+        private PetTalentControl petTalentControl4;
+        private PetTalentControl petTalentControl5;
+        private PetTalentControl petTalentControl6;
+        private PetTalentControl petTalentControl7;
+        private PetTalentControl petTalentControl8;
         private TextBox petNameTextBox;
         private Label label16;
         private NumericUpDown petExpNumeric;

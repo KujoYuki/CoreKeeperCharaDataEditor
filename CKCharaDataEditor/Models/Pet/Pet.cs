@@ -4,9 +4,9 @@ namespace CKCharaDataEditor.Models.Pet
 {
     public record Pet : Item
     {
-        public static new Pet Default = new(new Item((int)PetType.PetDog, 0, 0, 0, PetType.PetDog.ToString(), PetResource.DefaultPetAuxData!));
+        public static readonly new Pet Default = new(new Item((int)PetType.PetDog, 0, 0, 0, PetType.PetDog.ToString(), PetResource.DefaultPetAuxData));
 
-        #region properties
+        #region Properties
 
         public PetType Type
         {

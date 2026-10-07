@@ -374,3 +374,9 @@
 373,GainMaxManaPercentageAsMagicBarrier,魔法バリアとして追加される超過した最大マナ x%
 374,MaxManaAsMagicBarrier,N/A
 375,ImmuneToCurses,N/A
+376,GainCookingLevelAsArmor,調理スキル1レベルごとに防御力 x
+377,CookingLevelAsArmor,調理スキル1レベルごとに防御力 x
+378,GainCookingLevelAsArmorPercentage,調理スキル1レベルごとに防御力 x%
+379,CookingLevelAsArmorPercentage,調理スキル1レベルごとに防御力 x%
+380,IncreasedAllDamagePercentageWhileAdjacentToWater,水に隣接中、ダメージ x%
+381,IncreasedAllDamagePercentageFromAdjacentWater,N/A

@@ -22,6 +22,8 @@ namespace CKCharaDataEditor.Forms
         private SaveDataManager _saveDataManager = SaveDataManager.Instance;
         private List<Ingredient> _ingredientCategories = [];
         private DropForm? _dropForm = null;
+        private SearchForm? _searchForm = null;
+        private bool _loadingItems;
         public Form1()
         {
             InitializeComponent();
@@ -48,29 +50,14 @@ namespace CKCharaDataEditor.Forms
             InitCookedCategory();
             rarityComboBox.SelectedIndex = 0;
             InitCattleCategory();
-            InitPetEditControl();
+            petTab.Enabled = false; //1.3.1対応で一時的にペット編集を無効化
+            petEditControl.LoadPetKind(_fileManager.ItemCatalog);
+            petEditControl.PetItem = Pet.Default;
             if (_fileManager.CharacterFilePaths.Count > 0)
             {
                 string firstSaveDataPath = _fileManager.CharacterFilePaths.First().FullName;
                 LoadSlots(firstSaveDataPath);
             }
-        }
-
-        /// <summary>
-        /// VS2026以降でデザイナーから弾かれたPetEditControlをコード上で初期化して配置する。
-        /// </summary>
-        private void InitPetEditControl()
-        {
-            petEditControl = new PetEditControl();
-            petTab.SuspendLayout();
-            petTab.Controls.Add(petEditControl);
-            petEditControl.Dock = DockStyle.Fill;
-            petEditControl.Location = new Point(3, 3);
-            petEditControl.Margin = new Padding(4, 5, 4, 5);
-            petEditControl.Name = "petEditControl";
-            petEditControl.Size = new Size(636, 270);
-            petEditControl.TabIndex = 0;
-            petTab.ResumeLayout(false);
         }
 
         private void CheckUpdate()
@@ -168,9 +155,9 @@ namespace CKCharaDataEditor.Forms
             {
                 string keyName = cattleComboBox.Items[i]!.ToString()!;
                 int objectID = cattles[keyName];
-                if (_fileManager.LocalizationData.TryGetValue(objectID, out var translateResources))
+                if (_fileManager.ItemCatalog.ById.TryGetValue(objectID, out var catalogItem) && !string.IsNullOrEmpty(catalogItem.DisplayString))
                 {
-                    string displayName = translateResources.DisplayName;
+                    string displayName = catalogItem.DisplayString;
                     cattleComboBox.Items[i] = displayName;
                 }
             }
@@ -234,25 +221,33 @@ namespace CKCharaDataEditor.Forms
 
             // 選択中のセーブデータのアイテム情報をitemListBoxに反映する
             itemListBox.BeginUpdate();
-            itemListBox.Items.Clear();
-            for (int i = 0; i < _saveDataManager.Items.Count; i++)
+            _loadingItems = true;
+            try
             {
-                string indexText = StaticResource.ExtendSlotName.TryGetValue(i + 1, out var rim) ?
-                    (i + 1) + "," + rim.Segment : (i + 1).ToString();
-                if (_saveDataManager.Items[i].objectID == 0)
+                itemListBox.Items.Clear();
+                for (int i = 0; i < _saveDataManager.Items.Count; i++)
                 {
-                    itemListBox.Items.Add($"{indexText} : ----");
+                    string indexText = StaticResource.ExtendSlotName.TryGetValue(i + 1, out var rim) ?
+                        (i + 1) + "," + rim.Segment : (i + 1).ToString();
+                    if (_saveDataManager.Items[i].objectID == 0)
+                    {
+                        itemListBox.Items.Add($"{indexText} : ----");
+                    }
+                    else
+                    {
+                        Item item = _saveDataManager.Items[i];
+                        string displayName = TranslateDisplayName(item);
+                        itemListBox.Items.Add($"{indexText} : {displayName}");
+                    }
                 }
-                else
-                {
-                    Item item = _saveDataManager.Items[i];
-                    string displayName = TranslateDisplayName(item);
-                    itemListBox.Items.Add($"{indexText} : {displayName}");
-                }
+                itemListBox.SelectedIndex = selectedInventoryIndex < itemListBox.Items.Count ? selectedInventoryIndex : itemListBox.Items.Count - 1;
+                itemListBox.TopIndex = topIndex < itemListBox.Items.Count ? topIndex : itemListBox.Items.Count - 1;
             }
-            itemListBox.SelectedIndex = selectedInventoryIndex < itemListBox.Items.Count ? selectedInventoryIndex : itemListBox.Items.Count - 1;
-            itemListBox.TopIndex = topIndex < itemListBox.Items.Count ? topIndex : itemListBox.Items.Count - 1;
-            itemListBox.EndUpdate();
+            finally
+            {
+                _loadingItems = false;
+                itemListBox.EndUpdate();
+            }
 
             LoadPanel();
             LoadCharaType();
@@ -277,7 +272,6 @@ namespace CKCharaDataEditor.Forms
             auxIndexNumericUpDown.Value = selectedItem.Aux.index;
             auxDataTextBox.Text = selectedItem.Aux.data;
             displayNameTextBox.Text = selectedItem.DisplayName;
-            petEditControl.LoadPetKind();
 
             // 料理の場合は料理情報をセットする
             if (Recipe.IsCookedItem(selectedItem.objectID))
@@ -297,15 +291,15 @@ namespace CKCharaDataEditor.Forms
                 createdNumericNo.Value = amount;
             }
 
-            // ペットの場合はペット情報をセットする
-            if (Pet.IsPet(selectedItem.objectID))
-            {
-                petEditControl.PetItem = new(selectedItem);
-            }
-            else
-            {
-                petEditControl.PetItem = Pet.Default;
-            }
+            // ペットの場合はペット情報をセットする //hack 1.3.1以降データブロック経由のMetaデータが含まれるため、一時的にペットの読み込みを無効化する
+            //if (Pet.IsPet(selectedItem.objectID))
+            //{
+            //    petEditControl.PetItem = new(selectedItem);
+            //}
+            //else
+            //{
+            //    petEditControl.PetItem = Pet.Default;
+            //}
 
             // 家畜の場合は家畜情報をセットする
             if (Cattle.IsCattle(selectedItem.objectID))
@@ -371,17 +365,15 @@ namespace CKCharaDataEditor.Forms
             createdNumericNo.Value = -1;
         }
 
-        private void itemListBox_TextChanged(object sender, EventArgs e)
+        private void itemListBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            LoadPanel();
+            if (!_loadingItems && itemListBox.SelectedIndex >= 0)
+            {
+                LoadPanel();
+            }
         }
 
-        private void objectIdsLinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            Process.Start(new ProcessStartInfo(@"https://raw.githubusercontent.com/KujoYuki/CoreKeeperCharaDataEditor/refs/heads/main/Document/allItemList.tsv") { UseShellExecute = true });
-        }
-
-        private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void parameterlinkLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             Process.Start(new ProcessStartInfo("https://github.com/KujoYuki/CoreKeeperCharaDataEditor/blob/main/Document/parameter.md") { UseShellExecute = true });
         }
@@ -402,7 +394,6 @@ namespace CKCharaDataEditor.Forms
                     return false;
                 }
                 string characterName = _saveDataManager.GetCharacterName();
-#if !debug
                 foreach (var name in Forbidden.Users)
                 {
                     if (characterName.StartsWith(name))
@@ -412,7 +403,6 @@ namespace CKCharaDataEditor.Forms
                         return false;
                     }
                 }
-#endif
             }
             return true;
         }
@@ -636,9 +626,9 @@ namespace CKCharaDataEditor.Forms
         private string TranslateDisplayName(Item item)
         {
             string displayName = item.keyName;
-            if (_fileManager.LocalizationData.TryGetValue(item.objectID, out var displayResource))
+            if (_fileManager.ItemCatalog.ById.TryGetValue(item.objectID, out var displayResource) && !string.IsNullOrEmpty(displayResource.DisplayString))
             {
-                displayName = displayResource.DisplayName;
+                displayName = displayResource.DisplayString;
             }
             if (Recipe.IsCookedItem(item.objectID))
             {
@@ -828,6 +818,7 @@ namespace CKCharaDataEditor.Forms
             {
                 _fileManager.SaveFolder = settingsForm.SaveFolderPath;
                 _fileManager.InstallFolder = settingsForm.InstallFolderPath;
+                petEditControl.LoadPetKind(_fileManager.ItemCatalog);
                 if (_fileManager.CharacterFilePaths.Count > 0)
                 {
                     LoadSlots(_fileManager.CharacterFilePaths[0].FullName);
@@ -1023,16 +1014,16 @@ namespace CKCharaDataEditor.Forms
             if (dialogResult is not DialogResult.OK) return;
 
             string outputFolderPath = folderBrowserDialog.SelectedPath;
-            LanguageLoader.OutputVisibleDictionary(_fileManager.InstallFolder, outputFolderPath);
+            LanguageLoader.OutputVisibleResource(_fileManager.InstallFolder, outputFolderPath);
             MessageBox.Show("翻訳リソースの出力が完了しました。", "完了");
         }
 
         private void objectIdNumericUpDown_ValueChanged(object sender, EventArgs e)
         {
             // objectIDに対応するKeyの自動取得
-            if (_fileManager.ObjectIdWithKey.TryGetValue((int)objectIdNumericUpDown.Value, out string? objectKey))
+            if (_fileManager.ItemCatalog.ById.TryGetValue((int)objectIdNumericUpDown.Value, out var catalogItem))
             {
-                keyNameTextBox.Text = objectKey;
+                keyNameTextBox.Text = catalogItem.Key;
             }
             else
             {
@@ -1046,12 +1037,13 @@ namespace CKCharaDataEditor.Forms
             string? key;
             if (int.TryParse(IdOrKeyTextBox.Text, out int objectId))
             {
-                _fileManager.ObjectIdWithKey.TryGetValue(objectId, out key);
+                key = _fileManager.ItemCatalog.ById.TryGetValue(objectId, out var catalogItem) ? catalogItem.Key : null;
             }
             else
             {
                 key = IdOrKeyTextBox.Text;
-                bool isExist = _fileManager.ObjectIdWithKeyReverse.TryGetValue(key, out objectId);
+                bool isExist = _fileManager.ItemCatalog.ByKey.TryGetValue(key, out var catalogItem);
+                objectId = catalogItem?.Id ?? 0;
 
                 // 存在しないkeyが入力された場合はobjectIDを空にする
                 if (!isExist)
@@ -1065,10 +1057,7 @@ namespace CKCharaDataEditor.Forms
 
             }
 
-            //_fileManager.LocalizationData
 
-            //hack 翻訳リソースから取得するにはLanguageLoaderの処理の一部をFileManagerに移す必要があるため、現状はObjectID.jsonからkeyとIDの対応を取得している。
-            //翻訳リソースから取得できるようになったらそちらに切り替える。
         }
 
         /// <summary>
@@ -1087,17 +1076,17 @@ namespace CKCharaDataEditor.Forms
             _saveDataManager.DupeInventory();
 
             // 0のセーブデータのインベントリを全て1,2にコピーしてアイテム個数を8000個にする
-            _saveDataManager.CopyInventory();
-            _saveDataManager.SaveDataPath = _fileManager.CharacterFilePaths[1].FullName;
-            _saveDataManager.PasteInventory();
-            _saveDataManager.SaveDataPath = _fileManager.CharacterFilePaths[2].FullName;
-            _saveDataManager.PasteInventory();
-            LoadPanel();
+            //_saveDataManager.CopyInventory();
+            //_saveDataManager.SaveDataPath = _fileManager.CharacterFilePaths[1].FullName;
+            //_saveDataManager.PasteInventory();
+            //_saveDataManager.SaveDataPath = _fileManager.CharacterFilePaths[2].FullName;
+            //_saveDataManager.PasteInventory();
+            LoadItems();
         }
 
         private void specialTextInputButton_Click(object sender, EventArgs e)
         {
-            using(var detailInputForm = new SpecialStringInputForm())
+            using (var detailInputForm = new SpecialStringInputForm())
             {
                 detailInputForm.SpecialText = displayNameTextBox.Text;
                 if (detailInputForm.ShowDialog() == DialogResult.OK)
@@ -1105,6 +1094,26 @@ namespace CKCharaDataEditor.Forms
                     displayNameTextBox.Text = detailInputForm.SpecialText;
                 }
             }
+        }
+
+        private void searchButton_Click(object sender, EventArgs e)
+        {
+            if (_searchForm is not null && !_searchForm.IsDisposed)
+            {
+                if (_searchForm.WindowState == FormWindowState.Minimized)
+                {
+                    _searchForm.WindowState = FormWindowState.Normal;
+                }
+
+                _searchForm.Activate();
+                return;
+            }
+
+            _searchForm = new SearchForm(objectId =>
+                objectIdNumericUpDown.BeginInvoke(new Action(() => objectIdNumericUpDown.Value = objectId)));
+            _searchForm.FormClosed += (_, _) => _searchForm = null;
+            _searchForm.Text += "(上級者向けタブ)";
+            _searchForm.Show(this);
         }
     }
 }

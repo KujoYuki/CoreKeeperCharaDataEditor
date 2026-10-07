@@ -41,7 +41,6 @@
             petTalentCheckBox.TabIndex = 0;
             petTalentCheckBox.Text = "スキル";
             petTalentCheckBox.UseVisualStyleBackColor = true;
-            petTalentCheckBox.CheckedChanged += petTalentCheckBox_CheckedChanged;
             // 
             // petTalentComboBox
             // 
@@ -53,7 +52,6 @@
             petTalentComboBox.Name = "petTalentComboBox";
             petTalentComboBox.Size = new Size(110, 23);
             petTalentComboBox.TabIndex = 1;
-            petTalentComboBox.SelectedIndexChanged += petTalentComboBox_SelectedIndexChanged;
             // 
             // PetTalentControl
             // 

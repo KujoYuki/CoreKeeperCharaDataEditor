@@ -5,19 +5,21 @@ namespace CKCharaDataEditor.Controls
 {
     public partial class PetTalentControl : UserControl
     {
-        const char _separator = ',';
+        private bool _initialized;
 
         public PetTalentControl()
         {
             InitializeComponent();
-            LoadTalentList();
+            SlotNo = 0;
+            petTalentCheckBox.Enabled = false;
+            petTalentComboBox.Enabled = false;
         }
 
         private int _slotNo;
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [DefaultValue(0)]
         public int SlotNo
         {
-            get { return _slotNo; }
+            get => _slotNo;
             set
             {
                 _slotNo = value;
@@ -25,99 +27,78 @@ namespace CKCharaDataEditor.Controls
             }
         }
 
-        private PetTalent _petTalent = PetTalent.Default;
+        [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public PetTalent Talent
         {
             get
             {
-                return _petTalent;
-            }
-            set
-            {
-                _petTalent = value;
-                if (value.Talent > PetResource.TalentDescriptionDict.Last().Id)
+                if (petTalentComboBox.SelectedItem is not PetTalentDefine talentDefine)
                 {
-                    petTalentComboBox.SelectedIndex = 0;
+                    throw new InvalidOperationException("タレントが初期化されていません。");
                 }
-                else
+                return new PetTalent(talentDefine.Id, petTalentCheckBox.Checked ? 1 : 0);
+            }
+        }
+
+        public void LoadTalent(IReadOnlyList<PetTalentDefine> options, PetTalent talent)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            ArgumentNullException.ThrowIfNull(talent);
+
+            var items = options.ToArray();
+            if (items.Length == 0 || items.Any(option => option is null) || items.Select(option => option.Id).Distinct().Count() != items.Length)
+            {
+                throw new ArgumentException("タレント候補は空でなく、IDが一意である必要があります。", nameof(options));
+            }
+
+            // 未選択を保存時の従来の既定値に揃える。
+            int talentId = talent.Talent == -1 ? 2 : talent.Talent;
+            int selectedIndex = Array.FindIndex(items, option => option.Id == talentId);
+            if (selectedIndex < 0)
+            {
+                throw new ArgumentException($"タレントID {talent.Talent} に対応する候補がありません。", nameof(talent));
+            }
+
+            bool optionsChanged = !petTalentComboBox.Items.Cast<PetTalentDefine>().SequenceEqual(items);
+            bool completed = false;
+            try
+            {
+                if (optionsChanged)
                 {
-                    petTalentComboBox.SelectedIndex = value.Talent;
+                    petTalentComboBox.BeginUpdate();
+                    try
+                    {
+                        petTalentComboBox.Items.Clear();
+                        petTalentComboBox.Items.AddRange(items);
+                        petTalentComboBox.SelectedIndex = selectedIndex;
+                    }
+                    finally
+                    {
+                        petTalentComboBox.EndUpdate();
+                    }
                 }
-                petTalentCheckBox.Checked = value.Points is 1;
+                else if (petTalentComboBox.SelectedIndex != selectedIndex)
+                {
+                    petTalentComboBox.SelectedIndex = selectedIndex;
+                }
+                petTalentCheckBox.Checked = talent.Points == 1;
+                completed = true;
             }
-        }
-
-        static PetBattleType _battleType = PetBattleType.Undefined;
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public PetBattleType BattleType
-        {
-            get => _battleType;
-            set
+            finally
             {
-                _battleType = value;
-                LoadTalentList();
+                if (!completed)
+                {
+                    _initialized = false;
+                    petTalentCheckBox.Enabled = false;
+                    petTalentComboBox.Enabled = false;
+                }
             }
-        }
-
-        public void LoadTalentList()
-        {
-            List<string> validTalentIds = [];
-            switch (_battleType)
+            if (!_initialized)
             {
-                case PetBattleType.Melee or PetBattleType.Range:
-                    validTalentIds.AddRange(
-                        PetResource.TalentDescriptionDict
-                        .Select(set =>
-                        {
-                            var list = new string[] { set.Id.ToString(), set.MeleeRangeDisplayName, set.MeleeRangeDescription };
-                            return string.Join(_separator, list);
-                        })
-                        .ToList());
-                    break;
-                case PetBattleType.Buff:
-                    validTalentIds.AddRange(
-                        PetResource.TalentDescriptionDict
-                        .Select(set =>
-                        {
-                            var list = new string[] { set.Id.ToString(), set.BuffDisplayName, set.BuffDescription };
-                            return string.Join(_separator, list);
-                        })
-                        .ToList());
-                    break;
-                default:
-                    break;
-            }
-            int selectedIndex = petTalentComboBox.SelectedIndex;
-            petTalentComboBox.Items.Clear();
-            petTalentComboBox.Items.AddRange(validTalentIds.ToArray());
-            petTalentComboBox.SelectedIndex = selectedIndex;
-        }
-
-        public void Reset()
-        {
-            _battleType = PetBattleType.Undefined;
-            petTalentComboBox.Items.Clear();
-            petTalentCheckBox.Checked = false;
-            petTalentComboBox.SelectedIndex = -1;
-        }
-
-        private void petTalentCheckBox_CheckedChanged(object sender, EventArgs e)
-        {
-            _petTalent.Points = petTalentCheckBox.Checked ? 1 : 0;
-        }
-
-        private void petTalentComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            string selectedTalentId = petTalentComboBox.SelectedItem?.ToString()?.Split(_separator).First() ?? string.Empty;
-            if (int.TryParse(selectedTalentId, out int talentId))
-            {
-                _petTalent.Talent = talentId;
-            }
-            else
-            {
-                // 何も選択されてない場合は規定値を0とする
-                _petTalent.Talent = 0;
+                petTalentCheckBox.Enabled = true;
+                petTalentComboBox.Enabled = true;
+                _initialized = true;
             }
         }
     }

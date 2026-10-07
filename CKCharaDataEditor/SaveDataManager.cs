@@ -8,6 +8,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Globalization;
 
 namespace CKCharaDataEditor
 {
@@ -542,8 +543,7 @@ namespace CKCharaDataEditor
             var changedOrderWorldId = lastActiveSessionNode["Value"]!.AsObject()
                 .Select(fourbyte =>
                 {
-                    byte[] bytes = new byte[4];
-                    uint values = (fourbyte.Value as JsonValue)!.GetValue<uint>();
+                    uint values = uint.Parse(fourbyte.Value!.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture);
                     return BitConverter.GetBytes(values).ToArray();
                 })
                 .SelectMany(bytes => bytes)
@@ -576,19 +576,6 @@ namespace CKCharaDataEditor
             return originalId;
         }
 
-        private void IncrementLastActiveSessionWorldId()
-        {
-            if (!_saveData.TryGetPropertyValue("lastActiveSession", out var lastActiveSessionNode) || lastActiveSessionNode is null)
-            {
-                return;
-            }
-            JsonObject valueObj = lastActiveSessionNode["Value"]!.AsObject();
-            uint x = valueObj["x"]!.GetValue<uint>();
-            valueObj["x"] = x + 1;
-            _saveData["lastActiveSession"]!["Value"] = valueObj;
-
-        }
-
         /// <summary>
         /// インベントリ先頭の装備アイテム4つを、アイテムLvごとに20個ずつ複製します。
         /// </summary>
@@ -619,7 +606,7 @@ namespace CKCharaDataEditor
 
         public void ListupUnobtainedItem()
         {
-            if (FileManager.Instance.LocalizationData.Count is 0)
+            if (!FileManager.Instance.ItemCatalog.Items.Any(item => !string.IsNullOrEmpty(item.DisplayString)))
             {
                 MessageBox.Show("言語リソースのパスが設定されていません。\n処理を中断します", "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
@@ -632,16 +619,16 @@ namespace CKCharaDataEditor
                 .Distinct()
                 .Order()
                 .ToList();
-            List<int> allEquip = FileManager.Instance.LocalizationData
-                .Select(kv => kv.Key)
+            List<int> allEquip = FileManager.Instance.ItemCatalog.Items
+                .Where(item => !string.IsNullOrEmpty(item.DisplayString))
+                .Select(item => item.Id)
                 .Order()
                 .ToList();
             var unobtainedEquipIds = allEquip.Except(discoveredEquipIds)
-                .Where(objectID => objectID > 3000 && objectID >= 3400) // 敵モブアイテムを除外
+                .Where(objectID => (objectID > 3000 && objectID >= 3400) || (objectID >= 3550 && objectID < 3600)) // 敵モブアイテムを除外
                 .Select(objectID =>
                 {
-                    string displayName = FileManager.Instance.LocalizationData.TryGetValue(objectID, out var translateResources) ?
-                        translateResources.DisplayName : $"アイテム名が取得できませんでした。";
+                    string displayName = FileManager.Instance.ItemCatalog.ById[objectID].DisplayString;
                     outputText.AppendLine($"{objectID}\t{displayName}");
                     return (objectID: objectID, displayName: displayName);
                 })

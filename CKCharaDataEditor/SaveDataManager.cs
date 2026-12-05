@@ -513,6 +513,14 @@ namespace CKCharaDataEditor
             return version;
         }
 
+        internal void SetCharacterDataVersion(int version)
+        {
+            _saveData["version"] = version;
+            string changedJson = JsonSerializer.Serialize(_saveData, StaticResource.SerializerOption);
+            changedJson = RestoreJsonString(changedJson);
+            File.WriteAllText(SaveDataPath, changedJson);
+        }
+
         internal IEnumerable<Guid> GetJoinedMapIds()
         {
             var mapGuids = _saveData["servers"]!.AsArray()

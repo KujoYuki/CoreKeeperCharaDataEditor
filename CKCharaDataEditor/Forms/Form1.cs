@@ -50,7 +50,7 @@ namespace CKCharaDataEditor.Forms
             InitCookedCategory();
             rarityComboBox.SelectedIndex = 0;
             InitCattleCategory();
-            petTab.Enabled = false; //1.3.1対応で一時的にペット編集を無効化
+            petTab.Enabled = false;
             petEditControl.LoadPetKind(_fileManager.ItemCatalog);
             petEditControl.PetItem = Pet.Default;
             if (_fileManager.CharacterFilePaths.Count > 0)
@@ -291,15 +291,15 @@ namespace CKCharaDataEditor.Forms
                 createdNumericNo.Value = amount;
             }
 
-            // ペットの場合はペット情報をセットする //hack 1.3.1以降データブロック経由のMetaデータが含まれるため、一時的にペットの読み込みを無効化する
-            //if (Pet.IsPet(selectedItem.objectID))
-            //{
-            //    petEditControl.PetItem = new(selectedItem);
-            //}
-            //else
-            //{
-            //    petEditControl.PetItem = Pet.Default;
-            //}
+            // ペットの場合はペット情報をセットする
+            if (Pet.IsPet(selectedItem.objectID))
+            {
+                petEditControl.PetItem = new(selectedItem);
+            }
+            else
+            {
+                petEditControl.PetItem = Pet.Default;
+            }
 
             // 家畜の場合は家畜情報をセットする
             if (Cattle.IsCattle(selectedItem.objectID))
@@ -450,8 +450,26 @@ namespace CKCharaDataEditor.Forms
                     break;
 
                 case "petTab":
-                    item = petEditControl.PetItem;
-                    result = _saveDataManager.WriteItemData(index, item);
+                    if (_saveDataManager.GetCharacterDataVersion() >= 18)
+                    {
+                        var messageResult = MessageBox.Show("ペットの作成はセーブデータフォーマット18です。\nデータのバージョンを設定しますか", "注意", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        if (messageResult is DialogResult.Yes)
+                        {
+                            _saveDataManager.SetCharacterDataVersion(17);
+                            item = petEditControl.PetItem;
+                            result = _saveDataManager.WriteItemData(index, item);
+                        }
+                        else
+                        {
+                            MessageBox.Show("ペットの編集を中止しました。", "注意", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        item = petEditControl.PetItem;
+                        result = _saveDataManager.WriteItemData(index, item);
+                    }
                     break;
 
                 case "advancedTab":

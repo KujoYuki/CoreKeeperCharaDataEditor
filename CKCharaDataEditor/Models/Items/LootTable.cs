@@ -17,7 +17,7 @@ namespace CKCharaDataEditor.Models.Items
         /// ユニークドロップの設定
         /// </summary>
         [JsonPropertyName("uniqueDrops")]
-        public DropRange UniqueDrops { get; set; }
+        public DropRange UniqueDrops { get; set; } = new();
 
         /// <summary>
         /// 重複を許可しないかどうか
@@ -30,6 +30,9 @@ namespace CKCharaDataEditor.Models.Items
         /// </summary>
         [JsonPropertyName("loots")]
         public List<LootItem> Loots { get; set; } = new List<LootItem>();
+
+        [JsonIgnore]
+        public TableAction TableAction { get; set; } = TableAction.None;
 
         /// <summary>
         /// 保証抽選テーブル内でのドロップ確率を計算する
@@ -156,7 +159,7 @@ namespace CKCharaDataEditor.Models.Items
         /// ドロップ数の範囲
         /// </summary>
         [JsonPropertyName("amount")]
-        public DropRange Amount { get; set; }
+        public DropRange Amount { get; set; } = new();
 
         /// <summary>
         /// 保証ドロップグループの一つかどうか

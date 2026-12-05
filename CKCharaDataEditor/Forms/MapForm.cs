@@ -11,7 +11,7 @@ namespace CKCharaDataEditor.Forms
         //todo マウスホイールでマップの拡大縮小
         //todo 読み込み後に(0, 0)の左下が中心に来るように自動スクロールする
 
-        private FileManager _fileManager = FileManager.Instance;
+        private FileManager _fileManager => FileManager.Instance;
         private SaveDataManager _saveDataManager = SaveDataManager.Instance;
         private int _charaFileIndex;
         private List<(FileInfo fileInfo, Guid guid)> CharaMapData = [];

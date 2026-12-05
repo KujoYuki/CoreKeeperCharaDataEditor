@@ -1,11 +1,11 @@
-﻿using CKCharaDataEditor.Models.Pet;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace CKCharaDataEditor.Controls
 {
     public partial class PetTalentControl : UserControl
     {
         private bool _initialized;
+        private string[]? _options;
 
         public PetTalentControl()
         {
@@ -29,60 +29,43 @@ namespace CKCharaDataEditor.Controls
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public PetTalent Talent
-        {
-            get
-            {
-                if (petTalentComboBox.SelectedItem is not PetTalentDefine talentDefine)
-                {
-                    throw new InvalidOperationException("タレントが初期化されていません。");
-                }
-                return new PetTalent(talentDefine.Id, petTalentCheckBox.Checked ? 1 : 0);
-            }
-        }
+        public int SelectedIndex => _initialized ? petTalentComboBox.SelectedIndex : -1;
 
-        public void LoadTalent(IReadOnlyList<PetTalentDefine> options, PetTalent talent)
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool IsChecked => petTalentCheckBox.Checked;
+
+        public void LoadTalent(string[] options, int selectedIndex, bool isChecked)
         {
             ArgumentNullException.ThrowIfNull(options);
-            ArgumentNullException.ThrowIfNull(talent);
-
-            var items = options.ToArray();
-            if (items.Length == 0 || items.Any(option => option is null) || items.Select(option => option.Id).Distinct().Count() != items.Length)
+            if (options.Length == 0 || options.Any(string.IsNullOrEmpty))
             {
-                throw new ArgumentException("タレント候補は空でなく、IDが一意である必要があります。", nameof(options));
+                throw new ArgumentException($"タレント候補が読み込めていません。\nSlotNo:{SlotNo}", nameof(options));
+            }
+            if (selectedIndex < 0 || selectedIndex >= options.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(selectedIndex));
             }
 
-            // 未選択を保存時の従来の既定値に揃える。
-            int talentId = talent.Talent == -1 ? 2 : talent.Talent;
-            int selectedIndex = Array.FindIndex(items, option => option.Id == talentId);
-            if (selectedIndex < 0)
-            {
-                throw new ArgumentException($"タレントID {talent.Talent} に対応する候補がありません。", nameof(talent));
-            }
-
-            bool optionsChanged = !petTalentComboBox.Items.Cast<PetTalentDefine>().SequenceEqual(items);
             bool completed = false;
             try
             {
-                if (optionsChanged)
+                if (!ReferenceEquals(_options, options))
                 {
                     petTalentComboBox.BeginUpdate();
                     try
                     {
                         petTalentComboBox.Items.Clear();
-                        petTalentComboBox.Items.AddRange(items);
-                        petTalentComboBox.SelectedIndex = selectedIndex;
+                        petTalentComboBox.Items.AddRange(options);
+                        _options = options;
                     }
                     finally
                     {
                         petTalentComboBox.EndUpdate();
                     }
                 }
-                else if (petTalentComboBox.SelectedIndex != selectedIndex)
-                {
-                    petTalentComboBox.SelectedIndex = selectedIndex;
-                }
-                petTalentCheckBox.Checked = talent.Points == 1;
+                petTalentComboBox.SelectedIndex = selectedIndex;
+                petTalentCheckBox.Checked = isChecked;
                 completed = true;
             }
             finally
@@ -90,6 +73,7 @@ namespace CKCharaDataEditor.Controls
                 if (!completed)
                 {
                     _initialized = false;
+                    _options = null;
                     petTalentCheckBox.Enabled = false;
                     petTalentComboBox.Enabled = false;
                 }

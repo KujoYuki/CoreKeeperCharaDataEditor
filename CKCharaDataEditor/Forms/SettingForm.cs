@@ -4,7 +4,7 @@ namespace CKCharaDataEditor.Forms
 {
     public partial class SettingForm : Form
     {
-        private FileManager _fileManager = FileManager.Instance;
+        private FileManager _fileManager => FileManager.Instance;
 
         private string _saveFolderPath = string.Empty;
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

@@ -12,7 +12,7 @@ namespace CKCharaDataEditor
 		/// <param name="args"></param>
 		public static void OutputVisibleResource(string installPath, string outputFolderPath)
 		{
-			var catalog = CreateItemCatalog(installPath);
+			CreateItemCatalog(installPath, out ItemCatalogCollection catalog, out _);
 			List<string> outputNumericLines = catalog.Items
 				.Where(item => !string.IsNullOrEmpty(item.DisplayString))
 				.Select(item => $"{item.Id}\t{item.Key}\t{item.DisplayString}").ToList();
@@ -20,9 +20,9 @@ namespace CKCharaDataEditor
 			string langResourceFilePath = Path.Combine(outputFolderPath, "allItemList.tsv");
 #if DEBUG
 			OutPutFixedLineFeedResource(installPath, outputFolderPath); // 改行コードの混入を修正したリソースを出力
-            OutputTextlessResource(installPath, outputFolderPath); // 翻訳が空のリソースを出力
+			OutputTextlessResource(catalog, outputFolderPath); // 翻訳が空のリソースを出力
 #endif
-            File.WriteAllLines(langResourceFilePath, outputNumericLines, Encoding.UTF8);
+			File.WriteAllLines(langResourceFilePath, outputNumericLines, Encoding.UTF8);
 			OutPutJapaneseResource(installPath, outputFolderPath);		// 全ての言語リソースの日英を抽出。
 			Debug.WriteLine($"TSVファイルが出力されました: {outputFolderPath}");
 		}
@@ -65,11 +65,10 @@ namespace CKCharaDataEditor
 		/// ローカライズ データに存在しない ObjectID とキーの組み合わせを抽出し、TSV ファイルとして出力します。
 		/// </summary>
 		/// <remarks>出力ファイルは UTF-8 で保存され、各行は ObjectID とキーをタブ区切りで含みます。</remarks>
-		/// <param name="installPath">ローカライズ情報と ObjectID 対応情報の読み込み元となるインストール パス。</param>
+		/// <param name="catalog">ObjectID と翻訳を含むカタログ。</param>
 		/// <param name="outputFolderPath">TextlessResources.tsv の出力先フォルダー パス。</param>
-        private static void OutputTextlessResource(string installPath, string outputFolderPath)
-        {
-			var catalog = CreateItemCatalog(installPath);
+		private static void OutputTextlessResource(ItemCatalogCollection catalog, string outputFolderPath)
+		{
 			List<string> textlessResources = catalog.Items
 				.Where(item => string.IsNullOrEmpty(item.DisplayString))
 				.Where(item => !item.Key.EndsWith("Projectile"))
@@ -81,9 +80,9 @@ namespace CKCharaDataEditor
         }
 
 		/// <summary>
-		/// ObjectID と日本語のリソースから全件のカタログを生成します。
+		/// ObjectID と日本語のリソースから全件のカタログと翻訳辞書を生成します。
 		/// </summary>
-		public static ItemCatalogCollection CreateItemCatalog(string installPath)
+		public static void CreateItemCatalog(string installPath, out ItemCatalogCollection itemCatalog, out IReadOnlyDictionary<string, string> allTranslation)
 		{
 			string originObjectIdPath = Path.Combine(installPath, @"CoreKeeper_Data\StreamingAssets\Conf\ID\ObjectID.json");
 			string bundledObjectIdPath = Path.Combine(Directory.GetCurrentDirectory(), "Resources", "ObjectID.json");
@@ -107,16 +106,22 @@ namespace CKCharaDataEditor
 				throw new InvalidDataException($"Japanese column not found in {localizationPath}");
 
 			Dictionary<int, string> translations = new();
+			Dictionary<string, string> allTranslations = new();
 			foreach (string[] words in FixLineFeed(resources, header.Length).Skip(1))
 			{
-				if (words.Length < header.Length || !words[0].StartsWith("Items/") || words[0].EndsWith("Desc"))
+				if (words.Length < header.Length)
 					continue;
+
+				allTranslations.Add(words[0], words[japaneseColumnIndex]);
+				if (words[0].EndsWith("Desc") || !words[0].StartsWith("Items/"))
+					continue;
+
 				string key = words[0]["Items/".Length..].Replace("Desc", string.Empty);
 				if (objectIds.TryGetValue(key, out int id))
 					translations.Add(id, words[japaneseColumnIndex]);
 			}
 
-			// 例外的に、別アイテムの翻訳リソースを共有する。
+			// 例外的に、翻訳が重複する別アイテムのをIDで共有する。
 			(int id, string key, int originId)[] remadeItems = [(5502, "GiantMushroom2", 5501), (5503, "AmberLarva2", 5607)];
 			foreach (var item in remadeItems)
 			{
@@ -124,8 +129,9 @@ namespace CKCharaDataEditor
 					translations[item.id] = displayString;
 			}
 
-			return new ItemCatalogCollection(objectIds.Select(pair => new ItemCatalog(
+			itemCatalog = new ItemCatalogCollection(objectIds.Select(pair => new ItemCatalog(
 				pair.Value, pair.Key, translations.GetValueOrDefault(pair.Value, string.Empty))));
+			allTranslation = allTranslations;
 		}
 
         /// <summary>

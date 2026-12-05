@@ -1,5 +1,6 @@
 ﻿using CKCharaDataEditor.Models.Items;
 using CKCharaDataEditor.Properties;
+using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 
 namespace CKCharaDataEditor
@@ -12,7 +13,9 @@ namespace CKCharaDataEditor
 
 		public ItemCatalogCollection ItemCatalog { get; private set; } = ItemCatalogCollection.Empty;
 
-		private FileManager()
+        public IReadOnlyDictionary<string, string> LanguageResource { get; private set; } = new ReadOnlyDictionary<string, string>(new Dictionary<string, string>());
+
+        private FileManager()
         {
             _saveFolder = Settings.Default.SaveFolderPath;
             if (_saveFolder == string.Empty || !Directory.Exists(_saveFolder))
@@ -53,7 +56,9 @@ namespace CKCharaDataEditor
             {
                 if (Directory.Exists(value))
                 {
-                    ItemCatalog = LanguageLoader.CreateItemCatalog(value);
+                    LanguageLoader.CreateItemCatalog(value, out ItemCatalogCollection itemCatalog, out IReadOnlyDictionary<string, string> allTranslation);
+                    ItemCatalog = itemCatalog;
+                    LanguageResource = allTranslation;
                     _installFolder = value;
                     Settings.Default.InstallFolderPath = value;
                 }

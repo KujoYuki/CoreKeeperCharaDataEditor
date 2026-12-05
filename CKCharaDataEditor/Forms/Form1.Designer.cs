@@ -1327,6 +1327,7 @@
             groupBox1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)createdNumericNo).EndInit();
             petTab.ResumeLayout(false);
+            petTab.PerformLayout();
             cattleTab.ResumeLayout(false);
             cattleTab.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)mealNumericUpDown).EndInit();

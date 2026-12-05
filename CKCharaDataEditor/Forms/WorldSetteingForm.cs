@@ -8,7 +8,7 @@ namespace CKCharaDataEditor
 {
     public partial class WorldSetteingForm : Form
     {
-        private FileManager _fileManager = FileManager.Instance;
+        private FileManager _fileManager => FileManager.Instance;
         private JsonObject _saveData = [];
 
         private string _saveDataPath = string.Empty;

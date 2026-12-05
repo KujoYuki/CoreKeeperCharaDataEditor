@@ -29,7 +29,10 @@ namespace CKCharaDataEditor.Models.ItemAux
             return Prefabs?.Any(p => p.prefabHash == prefabHash && p.types.Any(t => t.stableTypeHash == stableTypeHash)) ?? false;
         }
 
-        //Addメソッドを利用した無からの作成
+        /// <summary>
+        /// 新規Prefabを作成
+        /// </summary>
+        /// <param name="prefabs"></param>
         public void AddPrefab(IEnumerable<AuxPrefab> prefabs)
         {
             Prefabs?.AddRange(prefabs);
@@ -97,8 +100,8 @@ namespace CKCharaDataEditor.Models.ItemAux
 
         public void UpdatePet(string petName, PetColor petColor, IEnumerable<PetTalent> petTalents)
         {
-            UpdateData(AuxHash.PetGroupHash, AuxHash.PetColorHash, [((int)petColor).ToString()]);
-            UpdateData(AuxHash.PetGroupHash, AuxHash.PetTalentsHash, petTalents.Select(t => t.ToJsonString()));
+            UpdateData(AuxHash.PetGroupHash, AuxHash.PetColorNewHash, [((int)petColor).ToString()]);
+            UpdateData(AuxHash.PetGroupHash, AuxHash.PetTalentsNewHash, petTalents.Select(t => t.ToJsonString()));
             UpdateData(AuxHash.ItemNameGroupHash, AuxHash.ItemNameHash, [petName]);
         }
 
@@ -131,13 +134,13 @@ namespace CKCharaDataEditor.Models.ItemAux
             }
         }
 
-        public static AuxPrefabManager CreatePet(string petName, int color, IEnumerable<PetTalent> talents)
+        public static AuxPrefabManager CreatePet(string petName, PetSkin skin, IEnumerable<PetTalent> talents)
         {
             var prefabs = new List<AuxPrefab>();
             var petNameStable = new AuxStableType(AuxHash.ItemNameHash, [petName]);
             prefabs.Add(new AuxPrefab(AuxHash.ItemNameGroupHash, [petNameStable]));
-            var petColorStable = new AuxStableType(AuxHash.PetColorHash, [color.ToString()]);
-            var petTalentsStable = new AuxStableType(AuxHash.PetTalentsHash, talents.Select(t => t.ToJsonString()));
+            AuxStableType petColorStable = new(AuxHash.PetColorNewHash, [JsonSerializer.Serialize(skin, Resources.StaticResource.SerializerOption)]);
+            var petTalentsStable = new AuxStableType(AuxHash.PetTalentsNewHash, talents.Select(t => t.ToJsonString()));
             prefabs.Add(new AuxPrefab(AuxHash.PetGroupHash, [petColorStable, petTalentsStable]));
             return new AuxPrefabManager(prefabs);
         }

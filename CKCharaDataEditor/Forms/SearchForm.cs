@@ -7,7 +7,7 @@ namespace CKCharaDataEditor.Forms
         const string FORMAT_SEARCH_RESULT = "{0,5}, {1}";
         const string FORMAT_NO_RESULT = "上記検索結果に一致するアイテムはありませんでした。";
         private const int MAX_SEARCH_WORD_HISTORY_COUNT = 20;
-        private FileManager _fileManager = FileManager.Instance;
+        private FileManager _fileManager => FileManager.Instance;
         private readonly Action<int> _updateObjectId;
 
         private Queue<string> _searchWordHistories = new Queue<string>(MAX_SEARCH_WORD_HISTORY_COUNT);
@@ -22,6 +22,8 @@ namespace CKCharaDataEditor.Forms
             // フォームロード時に検索結果を初期化(翻訳のあるアイテムを表示)
             string[] results = SearchObjectIds(string.Empty);
             resultListBox.Items.AddRange(results);
+
+            ActiveControl = searchComboBox;
         }
 
         private void closeButton_Click(object sender, EventArgs e)

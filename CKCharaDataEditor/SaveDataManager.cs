@@ -20,7 +20,6 @@ namespace CKCharaDataEditor
     {
         private static SaveDataManager? _instance;
         public static SaveDataManager Instance => _instance ??= new();
-        private int CharaDataFormatVersion => GetCharacterDataVersion();
         private Item? _copiedItem;
         private Item[]? _copiedInventory;
         private string _saveDataPath = string.Empty;
@@ -80,7 +79,7 @@ namespace CKCharaDataEditor
                 var inventoryName = _saveData["inventoryObjectNames"]!.AsArray();
                 var inventoryAuxData = _saveData["inventoryAuxData"]!.AsArray();
 
-                if (CharaDataFormatVersion < 11)
+                if (GetCharacterDataVersion() < 11)
                 {
                     var limitedItems = inventoryBase
                     .Zip(inventoryName, inventoryAuxData)
@@ -101,6 +100,7 @@ namespace CKCharaDataEditor
                 }
                 else
                 {
+                    // インベントリのロック機能が実装後のデータでは、ロックを含めて描きこむ必要がある
                     var inventoryLocked = _saveData["lockedObjects"]!.AsArray();
 
                     var limitedItems = inventoryBase
@@ -490,7 +490,7 @@ namespace CKCharaDataEditor
         internal string GetCharacterName()
         {
             var byteNameList = new List<byte>();
-            string nameKey = (CharaDataFormatVersion >= 14)? "characterCustomizationNew" : "characterCustomization";
+            string nameKey = (GetCharacterDataVersion() >= 14)? "characterCustomizationNew" : "characterCustomization";
             JsonObject byteName = _saveData[nameKey]!["name"]!["bytes"]!["offset0000"]!.AsObject();
             JsonObject additionalName = _saveData[nameKey]!["name"]!["bytes"]!.AsObject();
             
@@ -511,6 +511,18 @@ namespace CKCharaDataEditor
         {
             var version = _saveData["version"]!.GetValue<int>();
             return version;
+        }
+
+        /// <summary>
+        /// キャラデータフォーマットに大きな変更があった場合に、応急処置として使う。
+        /// </summary>
+        /// <param name="version"></param>
+        internal void SetCharacterDataVersion(int version)
+        {
+            _saveData["version"] = version;
+            string changedJson = JsonSerializer.Serialize(_saveData, StaticResource.SerializerOption);
+            changedJson = RestoreJsonString(changedJson);
+            File.WriteAllText(SaveDataPath, changedJson);
         }
 
         internal IEnumerable<Guid> GetJoinedMapIds()

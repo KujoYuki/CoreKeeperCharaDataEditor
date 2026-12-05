@@ -50,7 +50,6 @@ namespace CKCharaDataEditor.Forms
             InitCookedCategory();
             rarityComboBox.SelectedIndex = 0;
             InitCattleCategory();
-            petTab.Enabled = false; //1.3.1対応で一時的にペット編集を無効化
             petEditControl.LoadPetKind(_fileManager.ItemCatalog);
             petEditControl.PetItem = Pet.Default;
             if (_fileManager.CharacterFilePaths.Count > 0)
@@ -291,15 +290,15 @@ namespace CKCharaDataEditor.Forms
                 createdNumericNo.Value = amount;
             }
 
-            // ペットの場合はペット情報をセットする //hack 1.3.1以降データブロック経由のMetaデータが含まれるため、一時的にペットの読み込みを無効化する
-            //if (Pet.IsPet(selectedItem.objectID))
-            //{
-            //    petEditControl.PetItem = new(selectedItem);
-            //}
-            //else
-            //{
-            //    petEditControl.PetItem = Pet.Default;
-            //}
+            // ペットの場合はペット情報をセットする
+            if (Pet.IsPet(selectedItem.objectID))
+            {
+                petEditControl.PetItem = new(selectedItem);
+            }
+            else
+            {
+                petEditControl.PetItem = Pet.Default;
+            }
 
             // 家畜の場合は家畜情報をセットする
             if (Cattle.IsCattle(selectedItem.objectID))
@@ -450,8 +449,26 @@ namespace CKCharaDataEditor.Forms
                     break;
 
                 case "petTab":
-                    item = petEditControl.PetItem;
-                    result = _saveDataManager.WriteItemData(index, item);
+                    if (_saveDataManager.GetCharacterDataVersion() >= 18)
+                    {
+                        var messageResult = MessageBox.Show("ペットの作成はセーブデータv18で読み取れませんです。\nデータのバージョンを17に戻して作成しますか", "注意", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        if (messageResult is DialogResult.Yes)
+                        {
+                            _saveDataManager.SetCharacterDataVersion(17);
+                            item = petEditControl.PetItem;
+                            result = _saveDataManager.WriteItemData(index, item);
+                        }
+                        else
+                        {
+                            MessageBox.Show("ペットの編集を中止しました。", "注意", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        item = petEditControl.PetItem;
+                        result = _saveDataManager.WriteItemData(index, item);
+                    }
                     break;
 
                 case "advancedTab":
@@ -503,13 +520,20 @@ namespace CKCharaDataEditor.Forms
             }
             var aux = new ItemAuxData(Convert.ToInt32(auxIndexNumericUpDown.Value), auxDataTextBox.Text);
             int objectId = Convert.ToInt32(objectIdNumericUpDown.Value);
-            return new(objectID: objectId,
-                amount: Convert.ToInt32(amountNumericUpDown.Value),
+            int amount = Convert.ToInt32(amountNumericUpDown.Value);
+            if (objectId != 0 && amount == 0)
+            {
+                amount = 1;
+            }
+            var item = new Item(objectID: objectId,
+                amount: amount,
                 variation: Convert.ToInt32(variationNumericUpDown.Value),
                 variationUpdateCount: Convert.ToInt32(variationUpdateCountNumericUpDown.Value),
-                keyName: keyNameTextBox.Text,
+                keyName: _fileManager.ItemCatalog.ById[objectId].Key,
                 aux: aux,
                 locked: objectLockedCheckBox.Checked);
+
+            return item;
         }
 
         private async void EnableResultMessage(string message)

@@ -22,6 +22,8 @@ namespace CKCharaDataEditor.Forms
             // フォームロード時に検索結果を初期化(翻訳のあるアイテムを表示)
             string[] results = SearchObjectIds(string.Empty);
             resultListBox.Items.AddRange(results);
+
+            ActiveControl = searchComboBox;
         }
 
         private void closeButton_Click(object sender, EventArgs e)

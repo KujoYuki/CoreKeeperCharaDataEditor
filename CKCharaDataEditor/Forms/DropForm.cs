@@ -56,10 +56,16 @@ namespace CKCharaDataEditor.Forms
                 })
             );
             var orderedData = data.OrderBy(t => t.lootTable.LootTableID).ToArray();
+            foreach (var (fileName, lootTable) in orderedData)
+            {
+                if (LootTableHelper.TableDetails.TryGetValue(fileName, out var details))
+                {
+                    lootTable.TableAction = details.Action;
+                }
+            }
 
-            // ドロップテーブルリストの翻訳
-            lootTableListBox.Items.AddRange(orderedData.Select(d => d.fileName).ToArray());
             _lootTables = orderedData.Select(d => d.lootTable).ToList();
+            lootTableListBox.Items.AddRange(orderedData.Select(d => d.fileName).ToArray());
             if (lootTableListBox.Items.Count > 0)
             {
                 // 最初のアイテムを選択状態にする
@@ -73,6 +79,7 @@ namespace CKCharaDataEditor.Forms
         {
             lootDataGridView.Rows.Clear();
             LootTable table = _lootTables[lootTableListBox.SelectedIndex];
+            UpdateModifierVisibility(table.TableAction);
             lootIdLabel.Text = table.LootTableID.ToString();
 
             // ドロップテーブルの表示
@@ -101,6 +108,21 @@ namespace CKCharaDataEditor.Forms
 
             // 抽選枠数の表示
             guaranteedRollCountLabel.Text = table.Loots.Exists(item => item.IsOneOfGuaranteedToDrop) ? "1" : "0";
+        }
+
+        private void UpdateModifierVisibility(TableAction action)
+        {
+            bool isBoss = action is TableAction.Boss;
+            worldModeLabel.Visible = isBoss;
+            worldModeComboBox.Visible = isBoss;
+            playerCountLabel.Visible = isBoss;
+            playerCountNumericUpDown.Visible = isBoss;
+
+            bool isFishing = action is TableAction.FishingFish or TableAction.FishingLoot;
+            notFishLabel.Visible = isFishing;
+            increasedChanceToGetFishLoot.Visible = isFishing;
+            label13.Visible = isFishing;
+            increasedChanceToGetFish.Visible = isFishing;
         }
 
         /// <summary>
@@ -205,6 +227,7 @@ namespace CKCharaDataEditor.Forms
         {
             if (_suppressCalculate ||
                 lootDataGridView.CurrentCell is null ||
+                lootTableListBox.SelectedIndex < 0 ||
                 _lootTables.Count is 0)
             {
                 return;
@@ -215,8 +238,7 @@ namespace CKCharaDataEditor.Forms
             int selectedObjectId = Convert.ToInt32(lootDataGridView.Rows[selectedRowIndex].Cells["objectID"].Value);
             LootItem item = selectedTable.Loots.FirstOrDefault(li => li.ObjectID == selectedObjectId)!;
             double baseRollCountRatio = 1;  //基本抽選枠の枠数倍率
-            string fileName = lootTableListBox.SelectedItem!.ToString()!;
-            TableAction tableAction = LootTableHelper.TableDetails[fileName].Action;
+            TableAction tableAction = selectedTable.TableAction;
             DropRange dropRange = selectedTable.UniqueDrops.Copy();
 
             // Bossテーブルの場合の補正
@@ -334,12 +356,7 @@ namespace CKCharaDataEditor.Forms
                 itemText = additionalDisplayName;
             }
 
-            // 未定義のドロップテーブル情報を追加（アプデ追加対策）
-            if (!LootTableHelper.TableDetails.TryGetValue(fileName, out var otherLootInfo))
-            {
-                otherLootInfo = (Biome.None, TableAction.None);
-                LootTableHelper.TableDetails[fileName] = otherLootInfo;
-            }
+            LootTableHelper.TableDetails.TryGetValue(fileName, out var otherLootInfo);
 
             // 背景色を設定する
             e.DrawBackground();

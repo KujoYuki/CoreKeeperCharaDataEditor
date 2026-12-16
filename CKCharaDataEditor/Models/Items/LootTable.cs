@@ -31,6 +31,9 @@ namespace CKCharaDataEditor.Models.Items
         [JsonPropertyName("loots")]
         public List<LootItem> Loots { get; set; } = new List<LootItem>();
 
+        [JsonIgnore]
+        public TableAction TableAction { get; set; } = TableAction.None;
+
         /// <summary>
         /// 保証抽選テーブル内でのドロップ確率を計算する
         /// </summary>

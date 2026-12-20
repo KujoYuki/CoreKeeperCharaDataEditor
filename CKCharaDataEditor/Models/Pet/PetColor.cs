@@ -1,5 +1,6 @@
 ﻿namespace CKCharaDataEditor.Models.Pet
 {
+    [Obsolete("Use PetColorNewHash instead")]
     public enum PetColor
     {
         Color_0 = 0,

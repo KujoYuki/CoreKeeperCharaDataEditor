@@ -48,6 +48,10 @@ namespace CKCharaDataEditor.Controls
             }
         }
 
+        /// <summary>
+        /// ペットの色表示の初期化
+        /// </summary>
+        /// <param name="petType"></param>
         private void InitializePetColorComboBox(PetType petType)
         {
             if (_colorPetType == petType)
@@ -56,17 +60,13 @@ namespace CKCharaDataEditor.Controls
             }
             _colorPetType = null;
             petColorComboBox.Items.Clear();
-            if (PetResource.ColorSelectablePets.Contains(petType))
-            {
-                foreach (var color in Enum.GetValues<PetColor>())
-                {
-                    petColorComboBox.Items.Add(PetResource.ColorDict[(petType, color)]);
-                }
-            }
-            else
-            {
-                petColorComboBox.Items.Add(PetResource.ColorDict[(petType, PetColor.Color_0)]);
-            }
+
+            var colors = PetResource.PetColorDifine.Where(entry => entry.Type == petType)
+                .OrderBy(entry=>entry.Index)
+                .Select(entry => entry.Disp)
+                .ToArray();
+            petColorComboBox.Items.AddRange(colors);
+
             petColorComboBox.SelectedIndex = 0;
             _colorPetType = petType;
         }
@@ -153,7 +153,10 @@ namespace CKCharaDataEditor.Controls
                 }
                 petExpNumeric.Value = petItem.Exp;
                 InitializePetColorComboBox(petType);
-                petColorComboBox.SelectedIndex = Convert.ToInt32(petItem.Color);
+                var skinIdToIndex = PetResource.PetColorDifine.Where(entry => entry.Type == petType)
+                    .Select((entry, index) => (entry.SkinId, index))
+                    .ToDictionary(tuple => tuple.SkinId, tuple => tuple.index);
+                petColorComboBox.SelectedIndex = skinIdToIndex.TryGetValue(petItem.Skin.SkinID, out var index) ? index : 0;
                 petNameTextBox.Text = petItem.Name;
                 LoadPetTalents(petItem.Talents);
                 _pet = petItem;

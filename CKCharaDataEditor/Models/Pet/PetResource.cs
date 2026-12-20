@@ -4,9 +4,13 @@ namespace CKCharaDataEditor.Models.Pet
 {
     public class PetResource
     {
+        // todo 新しいPetTalentのIDをAssetAddressにする
+        // todo 文言を翻訳ファイルから取得するようにする
+
         /// <summary>
         /// TalentIdに対応するBattleTypeごとのTalent名称と効果量説明文
         /// </summary>
+        [Obsolete("Use TalentDescriptionDict instead")]
         public static IReadOnlyCollection<(int Id, string MeleeRangeDisplayName, string BuffDisplayName, string MeleeRangeDescription, string BuffDescription)> TalentDescriptionDict =
             new List<(int Id, string MeleeRangeDisplayName, string BuffDisplayName, string MeleeRangeDescription, string BuffDescription)>
             {
@@ -49,112 +53,136 @@ namespace CKCharaDataEditor.Models.Pet
                 (36, "おもちゃのボール", "未定義キー", "ヒット時に飛び散る発射物の破片+1個", "飼い主へのバフ:ヒット時に飛び散る発射物の破片+0"),
             };
 
-        public static IReadOnlyDictionary<(PetType petType, PetColor color), string> ColorDict
-            = new Dictionary<(PetType petType, PetColor color), string>
+        public static IReadOnlyCollection<(PetType Type, AssetAddress SkinId, int Index, string Disp)> PetColorDifine =
+        [
+            // サブテリア
+            (PetType.PetDog ,new AssetAddress() { MLow = -8587069081110598884, MHigh = 5393763594765750232 }, 0, "茶(Default)"),
+            (PetType.PetDog ,new AssetAddress() { MLow = 7607923131940752547, MHigh = 8589095608472835434 }, 1,"白(Arctic)"),
+            (PetType.PetDog ,new AssetAddress() { MLow = -1228227292270645984, MHigh = -2642094880755264776 }, 2,"暗灰(Ash)"),
+            (PetType.PetDog ,new AssetAddress() { MLow = -8564715241238287641, MHigh = 5289403120753893993 }, 3,"黄(Blonde)"),
+            (PetType.PetDog ,new AssetAddress() { MLow = 8877813142545622102, MHigh = 9062749636396714250 }, 4,"橙(Caramel)"),
+            (PetType.PetDog ,new AssetAddress() { MLow = -3687280458746670952, MHigh = 9005284209692118138 }, 5,"灰(Gray)"),
+            (PetType.PetDog ,new AssetAddress() { MLow = -2975637529173776303, MHigh = -2580814809507486743 }, 6,"黒(Midnight)"),
+            (PetType.PetDog ,new AssetAddress() { MLow = 8945278781607193942, MHigh = -6273234778010978840 }, 7,"桃(Strawberry)"),
+
+            // エンバーテール
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            (PetType.PetCat ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            
+            // オウルクス
+            (PetType.PetBird ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            
+            // フェザーロップ
+            (PetType.PetBunny ,new AssetAddress() { MLow = 0, MHigh = 0 }, 0, ""),
+            
+            // フェロモス
+        ];
+
+        [Obsolete("Use ColorDict instead")]
+        public static IReadOnlyDictionary<PetType, (AssetAddress PetSkin, string DisplayColorString)> ColorDict
+            = new Dictionary<PetType, (AssetAddress PetSkin, string DisplayColorString)>
         {
-            { (PetType.PetDog,PetColor.Color_0) ,"茶(Default)" },
-            { (PetType.PetDog,PetColor.Color_1) ,"白(Arctic)" },
-            { (PetType.PetDog,PetColor.Color_2) ,"暗灰(Ash)" },
-            { (PetType.PetDog,PetColor.Color_3) ,"黄(Blonde)" },
-            { (PetType.PetDog,PetColor.Color_4) ,"橙(Caramel)" },
-            { (PetType.PetDog,PetColor.Color_5) ,"灰(Gray)" },
-            { (PetType.PetDog,PetColor.Color_6) ,"黒(Midnight)" },
-            { (PetType.PetDog,PetColor.Color_7) ,"桃(Strawberry)" },
-            { (PetType.PetCat,PetColor.Color_0) ,"白(Default)" },
-            { (PetType.PetCat,PetColor.Color_1) ,"黄(Blonde)" },
-            { (PetType.PetCat,PetColor.Color_2) ,"桃(Camel)" },
-            { (PetType.PetCat,PetColor.Color_3) ,"橙(Citrus)" },
-            { (PetType.PetCat,PetColor.Color_4) ,"紫(Fuschia)" },
-            { (PetType.PetCat,PetColor.Color_5) ,"灰(Gray)" },
-            { (PetType.PetCat,PetColor.Color_6) ,"青(Stormy)" },
-            { (PetType.PetCat,PetColor.Color_7) ,"茶(Tan)" },
-            { (PetType.PetBird,PetColor.Color_0) ,"緑(Default)" },
-            { (PetType.PetBird,PetColor.Color_1) ,"橙(Amber)" },
-            { (PetType.PetBird,PetColor.Color_2) ,"白(Ice)" },
-            { (PetType.PetBird,PetColor.Color_3) ,"紫(Grape)" },
-            { (PetType.PetBird,PetColor.Color_4) ,"青(Ocean)" },
-            { (PetType.PetBird,PetColor.Color_5) ,"桃(Pink)" },
-            { (PetType.PetBird,PetColor.Color_6) ,"灰(Stormy)" },
-            { (PetType.PetBird,PetColor.Color_7) ,"黄(Sunny)" },
-            { (PetType.PetBunny,PetColor.Color_0) ,"白(Dfault)" },
-            { (PetType.PetBunny,PetColor.Color_1) ,"卵(Banana)" },
-            { (PetType.PetBunny,PetColor.Color_2) ,"黄(Blonde)" },
-            { (PetType.PetBunny,PetColor.Color_3) ,"灰(Johnnyh)" },
-            { (PetType.PetBunny,PetColor.Color_4) ,"桃(Petunia)" },
-            { (PetType.PetBunny,PetColor.Color_5) ,"黒(Slate)" },
-            { (PetType.PetBunny,PetColor.Color_6) ,"茶(Tawny)" },
-            { (PetType.PetBunny,PetColor.Color_7) ,"橙(Tiger)" },
-            { (PetType.PetMoth,PetColor.Color_0) ,"白(Default)" },
-            { (PetType.PetMoth,PetColor.Color_1) ,"灰(BlackSesame)" },
-            { (PetType.PetMoth,PetColor.Color_2) ,"茶(Chocochip)" },
-            { (PetType.PetMoth,PetColor.Color_3) ,"黄(Mango)" },
-            { (PetType.PetMoth,PetColor.Color_4) ,"水色(Mint)" },
-            { (PetType.PetMoth,PetColor.Color_5) ,"緑(Pistachio)" },
-            { (PetType.PetMoth,PetColor.Color_6) ,"桃(Strawberry)" },
-            { (PetType.PetMoth,PetColor.Color_7) ,"卵(Vanilla)" },
-            { (PetType.PetTardigrade,PetColor.Color_0) ,"緑(Default)" },
-            { (PetType.PetTardigrade,PetColor.Color_1) ,"青(Bobo)" },
-            { (PetType.PetTardigrade,PetColor.Color_2) ,"灰(Dreamy)" },
-            { (PetType.PetTardigrade,PetColor.Color_3) ,"白(Milkman)" },
-            { (PetType.PetTardigrade,PetColor.Color_4) ,"赤(Pomegranate)" },
-            { (PetType.PetTardigrade,PetColor.Color_5) ,"黒(Shadow)" },
-            { (PetType.PetTardigrade,PetColor.Color_6) ,"橙(Tangerine)" },
-            { (PetType.PetTardigrade,PetColor.Color_7) ,"桃(Bubblegum)" },
-            { (PetType.PetWarlock,PetColor.Color_0) ,"灰黒(Default)" },
-            { (PetType.PetWarlock,PetColor.Color_1) ,"黒(Black)" },
-            { (PetType.PetWarlock,PetColor.Color_2) ,"青(Blue)" },
-            { (PetType.PetWarlock,PetColor.Color_3) ,"茶(Brown)" },
-            { (PetType.PetWarlock,PetColor.Color_4) ,"緑(Green)" },
-            { (PetType.PetWarlock,PetColor.Color_5) ,"紫(Purple)" },
-            { (PetType.PetWarlock,PetColor.Color_6) ,"赤(Red)" },
-            { (PetType.PetWarlock,PetColor.Color_7) ,"黄(Yellow)" },
-            { (PetType.PetFrog,PetColor.Color_0) ,"緑(Default)" },
-            { (PetType.PetFrog,PetColor.Color_1) ,"深緑(Swanp)" },
-            { (PetType.PetFrog,PetColor.Color_2) ,"翡翠(River)" },
-            { (PetType.PetFrog,PetColor.Color_3) ,"青(Ocean)" },
-            { (PetType.PetFrog,PetColor.Color_4) ,"灰(Mountain)" },
-            { (PetType.PetFrog,PetColor.Color_5) ,"白(Beach)" },
-            { (PetType.PetFrog,PetColor.Color_6) ,"紫(Space)" },
-            { (PetType.PetFrog,PetColor.Color_7) ,"黄(Desert)" },
-            { (PetType.PetMeleeCat,PetColor.Color_0) ,"桃(Default)" },
-            { (PetType.PetMeleeCat,PetColor.Color_1) ,"青(Blue)" },
-            { (PetType.PetMeleeCat,PetColor.Color_2) ,"黄(Yellow)" },
-            { (PetType.PetMeleeCat,PetColor.Color_3) ,"緑(Green)" },
-            { (PetType.PetMeleeCat,PetColor.Color_4) ,"茶(Brown)" },
-            { (PetType.PetMeleeCat,PetColor.Color_5) ,"白(White)" },
-            { (PetType.PetMeleeCat,PetColor.Color_6) ,"紫(Purple)" },
-            { (PetType.PetMeleeCat,PetColor.Color_7) ,"深緑(Teal)" },
-            { (PetType.PetSlimeBlob,PetColor.Color_0) ,"----" },
-            { (PetType.PetSlipperySlimeBlob,PetColor.Color_0) ,"----" },
-            { (PetType.PetPoisonSlimeBlob,PetColor.Color_0) ,"----" },
-            { (PetType.PetLavaSlimeBlob,PetColor.Color_0) ,"----" },
-            { (PetType.PetPrinceSlimeBlob,PetColor.Color_0) ,"----" },
-            { (PetType.PetMagic,PetColor.Color_0) ,"薄緑(Default)" },
-            { (PetType.PetMagic,PetColor.Color_1) ,"水(Aqua)" },
-            { (PetType.PetMagic,PetColor.Color_2) ,"青(Blue)" },
-            { (PetType.PetMagic,PetColor.Color_3) ,"緑(Green)" },
-            { (PetType.PetMagic,PetColor.Color_4) ,"紫(Purple)" },
-            { (PetType.PetMagic,PetColor.Color_5) ,"黄(Yellow)" },
-            { (PetType.PetMagic,PetColor.Color_6) ,"白(White)" },
-            { (PetType.PetMagic,PetColor.Color_7) ,"赤(Red)" },
-            { (PetType.PetElectric,PetColor.Color_0) ,"灰(Default)" },
-            { (PetType.PetElectric,PetColor.Color_1) ,"黒(Black)" },
-            { (PetType.PetElectric,PetColor.Color_2) ,"白(White)" },
-            { (PetType.PetElectric,PetColor.Color_3) ,"茶(Brown)" },
-            { (PetType.PetElectric,PetColor.Color_4) ,"赤(Red)" },
-            { (PetType.PetElectric,PetColor.Color_5) ,"青(Blue)" },
-            { (PetType.PetElectric,PetColor.Color_6) ,"紫(Purple)" },
-            { (PetType.PetElectric,PetColor.Color_7) ,"緑(Green)" },
-            { (PetType.PetAzeosJr,PetColor.Color_0) ,"黄(Default)" },
-            { (PetType.PetAzeosJr,PetColor.Color_1) ,"白金(Easter)" },
-            { (PetType.PetAzeosJr,PetColor.Color_2) ,"緑(Green)" },
-            { (PetType.PetAzeosJr,PetColor.Color_3) ,"白緑2(Brazileos)" },
-            { (PetType.PetAzeosJr,PetColor.Color_4) ,"紫(Purple)" },
-            { (PetType.PetAzeosJr,PetColor.Color_5) ,"青(FizzyPop)" },
-            { (PetType.PetAzeosJr,PetColor.Color_6) ,"赤(Red)" },
-            { (PetType.PetAzeosJr,PetColor.Color_7) ,"深緑(Teal)" },
-            { (PetType.PetMomo, PetColor.Color_0) ,"黒(Default)" },
-            { (PetType.PetDave, PetColor.Color_0) ,"黒(Default)" },
+            //{ (PetType.PetCat,PetColor.Color_0) ,"白(Default)" },
+            //{ (PetType.PetCat,PetColor.Color_1) ,"黄(Blonde)" },
+            //{ (PetType.PetCat,PetColor.Color_2) ,"桃(Camel)" },
+            //{ (PetType.PetCat,PetColor.Color_3) ,"橙(Citrus)" },
+            //{ (PetType.PetCat,PetColor.Color_4) ,"紫(Fuschia)" },
+            //{ (PetType.PetCat,PetColor.Color_5) ,"灰(Gray)" },
+            //{ (PetType.PetCat,PetColor.Color_6) ,"青(Stormy)" },
+            //{ (PetType.PetCat,PetColor.Color_7) ,"茶(Tan)" },
+            //{ (PetType.PetBird,PetColor.Color_0) ,"緑(Default)" },
+            //{ (PetType.PetBird,PetColor.Color_1) ,"橙(Amber)" },
+            //{ (PetType.PetBird,PetColor.Color_2) ,"白(Ice)" },
+            //{ (PetType.PetBird,PetColor.Color_3) ,"紫(Grape)" },
+            //{ (PetType.PetBird,PetColor.Color_4) ,"青(Ocean)" },
+            //{ (PetType.PetBird,PetColor.Color_5) ,"桃(Pink)" },
+            //{ (PetType.PetBird,PetColor.Color_6) ,"灰(Stormy)" },
+            //{ (PetType.PetBird,PetColor.Color_7) ,"黄(Sunny)" },
+            //{ (PetType.PetBunny,PetColor.Color_0) ,"白(Dfault)" },
+            //{ (PetType.PetBunny,PetColor.Color_1) ,"卵(Banana)" },
+            //{ (PetType.PetBunny,PetColor.Color_2) ,"黄(Blonde)" },
+            //{ (PetType.PetBunny,PetColor.Color_3) ,"灰(Johnnyh)" },
+            //{ (PetType.PetBunny,PetColor.Color_4) ,"桃(Petunia)" },
+            //{ (PetType.PetBunny,PetColor.Color_5) ,"黒(Slate)" },
+            //{ (PetType.PetBunny,PetColor.Color_6) ,"茶(Tawny)" },
+            //{ (PetType.PetBunny,PetColor.Color_7) ,"橙(Tiger)" },
+            //{ (PetType.PetMoth,PetColor.Color_0) ,"白(Default)" },
+            //{ (PetType.PetMoth,PetColor.Color_1) ,"灰(BlackSesame)" },
+            //{ (PetType.PetMoth,PetColor.Color_2) ,"茶(Chocochip)" },
+            //{ (PetType.PetMoth,PetColor.Color_3) ,"黄(Mango)" },
+            //{ (PetType.PetMoth,PetColor.Color_4) ,"水色(Mint)" },
+            //{ (PetType.PetMoth,PetColor.Color_5) ,"緑(Pistachio)" },
+            //{ (PetType.PetMoth,PetColor.Color_6) ,"桃(Strawberry)" },
+            //{ (PetType.PetMoth,PetColor.Color_7) ,"卵(Vanilla)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_0) ,"緑(Default)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_1) ,"青(Bobo)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_2) ,"灰(Dreamy)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_3) ,"白(Milkman)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_4) ,"赤(Pomegranate)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_5) ,"黒(Shadow)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_6) ,"橙(Tangerine)" },
+            //{ (PetType.PetTardigrade,PetColor.Color_7) ,"桃(Bubblegum)" },
+            //{ (PetType.PetWarlock,PetColor.Color_0) ,"灰黒(Default)" },
+            //{ (PetType.PetWarlock,PetColor.Color_1) ,"黒(Black)" },
+            //{ (PetType.PetWarlock,PetColor.Color_2) ,"青(Blue)" },
+            //{ (PetType.PetWarlock,PetColor.Color_3) ,"茶(Brown)" },
+            //{ (PetType.PetWarlock,PetColor.Color_4) ,"緑(Green)" },
+            //{ (PetType.PetWarlock,PetColor.Color_5) ,"紫(Purple)" },
+            //{ (PetType.PetWarlock,PetColor.Color_6) ,"赤(Red)" },
+            //{ (PetType.PetWarlock,PetColor.Color_7) ,"黄(Yellow)" },
+            //{ (PetType.PetFrog,PetColor.Color_0) ,"緑(Default)" },
+            //{ (PetType.PetFrog,PetColor.Color_1) ,"深緑(Swanp)" },
+            //{ (PetType.PetFrog,PetColor.Color_2) ,"翡翠(River)" },
+            //{ (PetType.PetFrog,PetColor.Color_3) ,"青(Ocean)" },
+            //{ (PetType.PetFrog,PetColor.Color_4) ,"灰(Mountain)" },
+            //{ (PetType.PetFrog,PetColor.Color_5) ,"白(Beach)" },
+            //{ (PetType.PetFrog,PetColor.Color_6) ,"紫(Space)" },
+            //{ (PetType.PetFrog,PetColor.Color_7) ,"黄(Desert)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_0) ,"桃(Default)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_1) ,"青(Blue)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_2) ,"黄(Yellow)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_3) ,"緑(Green)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_4) ,"茶(Brown)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_5) ,"白(White)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_6) ,"紫(Purple)" },
+            //{ (PetType.PetMeleeCat,PetColor.Color_7) ,"深緑(Teal)" },
+            //{ (PetType.PetSlimeBlob,PetColor.Color_0) ,"----" },
+            //{ (PetType.PetSlipperySlimeBlob,PetColor.Color_0) ,"----" },
+            //{ (PetType.PetPoisonSlimeBlob,PetColor.Color_0) ,"----" },
+            //{ (PetType.PetLavaSlimeBlob,PetColor.Color_0) ,"----" },
+            //{ (PetType.PetPrinceSlimeBlob,PetColor.Color_0) ,"----" },
+            //{ (PetType.PetMagic,PetColor.Color_0) ,"薄緑(Default)" },
+            //{ (PetType.PetMagic,PetColor.Color_1) ,"水(Aqua)" },
+            //{ (PetType.PetMagic,PetColor.Color_2) ,"青(Blue)" },
+            //{ (PetType.PetMagic,PetColor.Color_3) ,"緑(Green)" },
+            //{ (PetType.PetMagic,PetColor.Color_4) ,"紫(Purple)" },
+            //{ (PetType.PetMagic,PetColor.Color_5) ,"黄(Yellow)" },
+            //{ (PetType.PetMagic,PetColor.Color_6) ,"白(White)" },
+            //{ (PetType.PetMagic,PetColor.Color_7) ,"赤(Red)" },
+            //{ (PetType.PetElectric,PetColor.Color_0) ,"灰(Default)" },
+            //{ (PetType.PetElectric,PetColor.Color_1) ,"黒(Black)" },
+            //{ (PetType.PetElectric,PetColor.Color_2) ,"白(White)" },
+            //{ (PetType.PetElectric,PetColor.Color_3) ,"茶(Brown)" },
+            //{ (PetType.PetElectric,PetColor.Color_4) ,"赤(Red)" },
+            //{ (PetType.PetElectric,PetColor.Color_5) ,"青(Blue)" },
+            //{ (PetType.PetElectric,PetColor.Color_6) ,"紫(Purple)" },
+            //{ (PetType.PetElectric,PetColor.Color_7) ,"緑(Green)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_0) ,"黄(Default)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_1) ,"白金(Easter)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_2) ,"緑(Green)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_3) ,"白緑2(Brazileos)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_4) ,"紫(Purple)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_5) ,"青(FizzyPop)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_6) ,"赤(Red)" },
+            //{ (PetType.PetAzeosJr,PetColor.Color_7) ,"深緑(Teal)" },
+            //{ (PetType.PetMomo, PetColor.Color_0) ,"黒(Default)" },
+            //{ (PetType.PetDave, PetColor.Color_0) ,"黒(Default)" },
         };
 
         public static IReadOnlyDictionary<PetType, PetBattleType> BattleType
@@ -181,76 +209,14 @@ namespace CKCharaDataEditor.Models.Pet
                 { PetType.PetDave, PetBattleType.Range},
             };
 
-        public static readonly PetType[] ColorSelectablePets =
-        [
-            PetType.PetDog,
-            PetType.PetCat,
-            PetType.PetBird,
-            PetType.PetBunny,
-            PetType.PetMoth,
-            PetType.PetTardigrade,
-            PetType.PetMagic,
-            PetType.PetElectric,
-            PetType.PetWarlock,
-            PetType.PetFrog,
-            PetType.PetMeleeCat,
-            PetType.PetAzeosJr,
-        ];
-
-        public static IReadOnlyList<string> ValidateDefinitions()
-        {
-            List<string> errors = [];
-            var petTypes = Enum.GetValues<PetType>().ToHashSet();
-            var colors = Enum.GetValues<PetColor>().ToHashSet();
-            var selectablePets = ColorSelectablePets.ToHashSet();
-
-            foreach (var group in ColorSelectablePets.GroupBy(petType => petType))
-            {
-                if (!petTypes.Contains(group.Key))
-                    errors.Add($"ColorSelectablePets: 未定義のペット種類 {group.Key} です。");
-                if (group.Count() > 1)
-                    errors.Add($"ColorSelectablePets: {group.Key} が重複しています。");
-            }
-
-            foreach (var petType in petTypes)
-            {
-                if (!BattleType.TryGetValue(petType, out var battleType))
-                    errors.Add($"BattleType: {petType} の戦闘タイプがありません。");
-                else if (battleType is not (PetBattleType.Melee or PetBattleType.Range or PetBattleType.Buff))
-                    errors.Add($"BattleType: {petType} の戦闘タイプ {battleType} は無効です。");
-
-                var requiredColors = selectablePets.Contains(petType) ? colors : [PetColor.Color_0];
-                foreach (var color in requiredColors)
-                {
-                    if (!ColorDict.ContainsKey((petType, color)))
-                        errors.Add($"ColorDict: {petType}, {color} の定義がありません。");
-                }
-            }
-
-            foreach (var petType in BattleType.Keys.Where(petType => !petTypes.Contains(petType)))
-                errors.Add($"BattleType: 未定義のペット種類 {petType} です。");
-
-            foreach (var (petType, color) in ColorDict.Keys)
-            {
-                if (!petTypes.Contains(petType))
-                    errors.Add($"ColorDict: 未定義のペット種類 {petType}, {color} です。");
-                if (!colors.Contains(color))
-                    errors.Add($"ColorDict: {petType} の色 {color} は未定義です。");
-                if (petTypes.Contains(petType) && color != PetColor.Color_0 && !selectablePets.Contains(petType))
-                    errors.Add($"ColorSelectablePets: {petType} に {color} が定義されていますが、色選択対象に含まれていません。");
-            }
-
-            return errors;
-        }
-
-        public static readonly List<PetTalent> DefaultTalents = Enumerable.Repeat(new PetTalent(2, 0), 9).ToList();
+        public static readonly List<PetTalent> DefaultTalents = Enumerable.Repeat(PetTalent.Default, 9).ToList();
 
         public static readonly List<AuxPrefab> DefaultPetPrefabs =
             [
-            new AuxPrefab(AuxHash.ItemNameGroupHash, [new AuxStableType(AuxHash.ItemNameHash, [""])]),
+            new AuxPrefab(AuxHash.ItemNameGroupHash, [new AuxStableType(AuxHash.ItemNameHash, [string.Empty])]),
             new AuxPrefab(AuxHash.PetGroupHash, [
-                new AuxStableType(AuxHash.PetColorHash, ["0"]),
-                new AuxStableType(AuxHash.PetTalentsHash, DefaultTalents.Select(t => t.ToJsonString()))])
+                new AuxStableType(AuxHash.PetColorNewHash, [@"{""skinID"":{""m_low"":-8587069081110598884,""m_high"":5393763594765750232}}"]),
+                new AuxStableType(AuxHash.PetTalentsNewHash, DefaultTalents.Select(t => t.ToJsonString()))])
             ];
         public static readonly ItemAuxData DefaultPetAuxData = new(0, new AuxPrefabManager(DefaultPetPrefabs));
     }

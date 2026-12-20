@@ -97,8 +97,8 @@ namespace CKCharaDataEditor.Models.ItemAux
 
         public void UpdatePet(string petName, PetColor petColor, IEnumerable<PetTalent> petTalents)
         {
-            UpdateData(AuxHash.PetGroupHash, AuxHash.PetColorHash, [((int)petColor).ToString()]);
-            UpdateData(AuxHash.PetGroupHash, AuxHash.PetTalentsHash, petTalents.Select(t => t.ToJsonString()));
+            UpdateData(AuxHash.PetGroupHash, AuxHash.PetColorNewHash, [((int)petColor).ToString()]);
+            UpdateData(AuxHash.PetGroupHash, AuxHash.PetTalentsNewHash, petTalents.Select(t => t.ToJsonString()));
             UpdateData(AuxHash.ItemNameGroupHash, AuxHash.ItemNameHash, [petName]);
         }
 
@@ -136,8 +136,8 @@ namespace CKCharaDataEditor.Models.ItemAux
             var prefabs = new List<AuxPrefab>();
             var petNameStable = new AuxStableType(AuxHash.ItemNameHash, [petName]);
             prefabs.Add(new AuxPrefab(AuxHash.ItemNameGroupHash, [petNameStable]));
-            var petColorStable = new AuxStableType(AuxHash.PetColorHash, [color.ToString()]);
-            var petTalentsStable = new AuxStableType(AuxHash.PetTalentsHash, talents.Select(t => t.ToJsonString()));
+            var petColorStable = new AuxStableType(AuxHash.PetColorNewHash, [color.ToString()]);
+            var petTalentsStable = new AuxStableType(AuxHash.PetTalentsNewHash, talents.Select(t => t.ToJsonString()));
             prefabs.Add(new AuxPrefab(AuxHash.PetGroupHash, [petColorStable, petTalentsStable]));
             return new AuxPrefabManager(prefabs);
         }

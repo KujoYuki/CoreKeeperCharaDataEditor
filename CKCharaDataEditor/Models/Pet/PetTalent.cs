@@ -5,15 +5,19 @@ namespace CKCharaDataEditor.Models.Pet
 {
     public record PetTalent
     {
-        public int Talent { get; set; } = 0;
+        [JsonPropertyName("petTalentID")]
+        public AssetAddress TalentID { get; set; }
+
+        [JsonPropertyName("Points")]
         public int Points { get; set; } = 0;
 
-        public static readonly PetTalent Default = new(0, 0);
+        //hack あとでAddressをPetResourceから明示的に取る
+        public static readonly PetTalent Default = new(new AssetAddress() { MLow = -8744650608095991181, MHigh = 7313276361520989211 }, 0);
 
         [JsonConstructor]
-        public PetTalent(int talent, int points)
+        public PetTalent(AssetAddress talentID, int points)
         {
-            Talent = talent;
+            TalentID = talentID;
             Points = points;
         }
 
@@ -24,7 +28,7 @@ namespace CKCharaDataEditor.Models.Pet
             {
                 throw new ArgumentException("Invalid PetTalentFormat");
             }
-            Talent = deserializedTalent.Talent;
+            TalentID = deserializedTalent.TalentID;
             Points = deserializedTalent.Points;
         }
 

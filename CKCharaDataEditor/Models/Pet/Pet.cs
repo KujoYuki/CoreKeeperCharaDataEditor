@@ -1,4 +1,6 @@
 ﻿using CKCharaDataEditor.Models.Items;
+using CKCharaDataEditor.Resources;
+using System.Text.Json;
 
 namespace CKCharaDataEditor.Models.Pet
 {
@@ -44,16 +46,16 @@ namespace CKCharaDataEditor.Models.Pet
             }
         }
 
-        public PetColor Color
+        public PetSkin Skin
         {
             get
             {
-                string colorNum = Aux.AuxPrefabManager.GetData(AuxHash.PetGroupHash, AuxHash.PetColorHash)!.FirstOrDefault()!;
-                return (PetColor)Convert.ToInt32(colorNum);
+                string skin = Aux.AuxPrefabManager.GetData(AuxHash.PetGroupHash, AuxHash.PetColorNewHash)!.FirstOrDefault()!;
+                return JsonSerializer.Deserialize<PetSkin>(skin, StaticResource.SerializerOption)!;
             }
             set
             {
-                Aux.AuxPrefabManager.UpdateData(AuxHash.PetGroupHash, AuxHash.PetColorHash, [((int)value).ToString()]);
+                Aux.AuxPrefabManager.UpdateData(AuxHash.PetGroupHash, AuxHash.PetColorNewHash, new[] { JsonSerializer.Serialize(value, StaticResource.SerializerOption) });
             }
         }
 
@@ -61,12 +63,12 @@ namespace CKCharaDataEditor.Models.Pet
         {
             get
             {
-                return Aux.AuxPrefabManager.GetData(AuxHash.PetGroupHash, AuxHash.PetTalentsHash)!
+                return Aux.AuxPrefabManager.GetData(AuxHash.PetGroupHash, AuxHash.PetTalentsNewHash)!
                     .Select(str => new PetTalent(str)).ToList();
             }
             set
             {
-                Aux.AuxPrefabManager.UpdateData(AuxHash.PetGroupHash, AuxHash.PetTalentsHash,
+                Aux.AuxPrefabManager.UpdateData(AuxHash.PetGroupHash, AuxHash.PetTalentsNewHash,
                     value.Select(t => t.ToJsonString()));
             }
         }

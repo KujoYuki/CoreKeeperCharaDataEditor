@@ -451,7 +451,7 @@ namespace CKCharaDataEditor.Forms
                 case "petTab":
                     if (_saveDataManager.GetCharacterDataVersion() >= 18)
                     {
-                        var messageResult = MessageBox.Show("ペットの作成はセーブデータv18で読み取れませんです。\nデータのバージョンを17に戻して作成しますか", "注意", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        var messageResult = MessageBox.Show("ペットの作成はセーブデータv18で読み取れません。\nデータのバージョンを17に戻して作成しますか", "注意", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                         if (messageResult is DialogResult.Yes)
                         {
                             _saveDataManager.SetCharacterDataVersion(17);
@@ -760,6 +760,8 @@ namespace CKCharaDataEditor.Forms
         private void slotReloadbutton_Click(object sender, EventArgs e)
         {
             LoadItems();
+
+            dataFormatLabel.Text = _saveDataManager.GetCharacterDataVersion().ToString();
         }
 
         private void itemListBox_DrawItem(object sender, DrawItemEventArgs e)

@@ -27,13 +27,16 @@ namespace CKCharaDataEditor.Controls
             }
         }
 
+        /// <summary>
+        /// 選択中のタレント
+        /// </summary>
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public PetTalent Talent
         {
             get
             {
-                if (petTalentComboBox.SelectedItem is not PetTalentDefine talentDefine)
+                if (petTalentComboBox.SelectedItem is not OldPetTalentDefine talentDefine)
                 {
                     throw new InvalidOperationException("タレントが初期化されていません。");
                 }
@@ -41,17 +44,17 @@ namespace CKCharaDataEditor.Controls
             }
         }
 
-        public void LoadTalent(IReadOnlyList<PetTalentDefine> options, PetTalent talent)
+        public void LoadTalent(IReadOnlyCollection<PetTalentDefine> options, PetTalent talent)
         {
             ArgumentNullException.ThrowIfNull(options);
             ArgumentNullException.ThrowIfNull(talent);
 
             var items = options.ToArray();
-            if (items.Length == 0 || items.Any(option => option is null) || items.Select(option => option.Id).Distinct().Count() != items.Length)
+            if (items.Length == 0 || items.Any(option => option is null))
             {
                 throw new ArgumentException("タレント候補は空でなく、IDが一意である必要があります。", nameof(options));
             }
-
+            // todo : ここでのタレントIDは、PetResourceのPetTalentsのIndexではなく、AssetAddressのIdを使用するように変更する必要があります。
             // 未選択を保存時の従来の既定値に揃える。
             int talentId = talent.Talent == -1 ? 2 : talent.Talent;
             int selectedIndex = Array.FindIndex(items, option => option.Id == talentId);
@@ -60,7 +63,7 @@ namespace CKCharaDataEditor.Controls
                 throw new ArgumentException($"タレントID {talent.Talent} に対応する候補がありません。", nameof(talent));
             }
 
-            bool optionsChanged = !petTalentComboBox.Items.Cast<PetTalentDefine>().SequenceEqual(items);
+            bool optionsChanged = !petTalentComboBox.Items.Cast<OldPetTalentDefine>().SequenceEqual(items);
             bool completed = false;
             try
             {

@@ -90,21 +90,14 @@ namespace CKCharaDataEditor.Controls
                 .ToList();
         }
 
-        private List<PetTalentDefine> GetTalentOptions()
+        private IReadOnlyCollection<PetTalentDefine> GetAllPetTalents()
         {
-            return _battleType switch
-            {
-                PetBattleType.Melee or PetBattleType.Range => PetResource.TalentDescriptionDict
-                    .Select(entry => new PetTalentDefine(entry.Id, entry.MeleeRangeDisplayName, entry.MeleeRangeDescription)).ToList(),
-                PetBattleType.Buff => PetResource.TalentDescriptionDict
-                    .Select(entry => new PetTalentDefine(entry.Id, entry.BuffDisplayName, entry.BuffDescription)).ToList(),
-                _ => throw new InvalidOperationException("未定義のPetBattleTypeです"),
-            };
+            return PetResource.PetTalents;
         }
 
-        private void UpdateTalentControlsBattleType()
+        private void UpdateTalentControlsBattleType(PetBattleType battleType)
         {
-            var options = GetTalentOptions();
+            var options = GetAllPetTalents();
             foreach (var talentControl in GetOrderedTalentControls())
             {
                 talentControl.LoadTalent(options, talentControl.Talent);
@@ -183,7 +176,7 @@ namespace CKCharaDataEditor.Controls
             {
                 throw new InvalidOperationException("ペットのタレントスロットは0から8までの9個である必要があります。");
             }
-            var options = GetTalentOptions();
+            var options = GetAllPetTalents();
             for (int i = 0; i < TalentSlotCount; i++)
             {
                 talentControls[i].LoadTalent(options, talents[i]);
@@ -197,10 +190,10 @@ namespace CKCharaDataEditor.Controls
                 return;
             }
             var allPetTypes = Enum.GetValues<PetType>();
-            var selectedPetType = allPetTypes[petKindComboBox.SelectedIndex];
+            PetType selectedPetType = allPetTypes[petKindComboBox.SelectedIndex];
 
             UpdateBattleType(selectedPetType);
-            UpdateTalentControlsBattleType();
+            UpdateTalentControlsBattleType(PetResource.BattleType[selectedPetType]);
             InitializePetColorComboBox(selectedPetType);
         }
 

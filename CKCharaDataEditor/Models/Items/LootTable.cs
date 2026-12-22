@@ -17,7 +17,7 @@ namespace CKCharaDataEditor.Models.Items
         /// ユニークドロップの設定
         /// </summary>
         [JsonPropertyName("uniqueDrops")]
-        public DropRange UniqueDrops { get; set; }
+        public DropRange UniqueDrops { get; set; } = new();
 
         /// <summary>
         /// 重複を許可しないかどうか
@@ -159,7 +159,7 @@ namespace CKCharaDataEditor.Models.Items
         /// ドロップ数の範囲
         /// </summary>
         [JsonPropertyName("amount")]
-        public DropRange Amount { get; set; }
+        public DropRange Amount { get; set; } = new();
 
         /// <summary>
         /// 保証ドロップグループの一つかどうか

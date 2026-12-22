@@ -2,10 +2,12 @@
 
 namespace CKCharaDataEditor.Models.Pet
 {
-    public class PetResource
+    public static class PetResource
     {
-        // todo 新しいPetTalentのIDをAssetAddressにする
-        // todo 文言を翻訳ファイルから取得するようにする
+        public static IReadOnlyCollection<PetTalentDefine> PetTalents = 
+            [
+                new(0, -8744650608095991181, 7313276361520989211, "MeleeAttackSpeedMelee", "MeleeAttackSpeedBuff", "MeleeAttackSpeedIncrease", "30.0", "0.03"),
+            ];
 
         /// <summary>
         /// TalentIdに対応するBattleTypeごとのTalent名称と効果量説明文

@@ -109,8 +109,10 @@ namespace CKCharaDataEditor
 			Dictionary<int, string> translations = new();
 			foreach (string[] words in FixLineFeed(resources, header.Length).Skip(1))
 			{
-				if (words.Length < header.Length || !words[0].StartsWith("Items/") || words[0].EndsWith("Desc"))
-					continue;
+				if (words.Length < header.Length || words[0].EndsWith("Desc") ||
+                    !(words[0].StartsWith("Items/") || words[0].StartsWith("PetTalents/") || words[0].StartsWith("Conditions/")))
+					// hack ObjectID.json に存在しないキーは無視してしまうので純粋な翻訳専用の辞書が要る
+                    continue;
 				string key = words[0]["Items/".Length..].Replace("Desc", string.Empty);
 				if (objectIds.TryGetValue(key, out int id))
 					translations.Add(id, words[japaneseColumnIndex]);

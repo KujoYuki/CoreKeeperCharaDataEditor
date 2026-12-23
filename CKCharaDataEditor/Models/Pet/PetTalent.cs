@@ -36,5 +36,10 @@ namespace CKCharaDataEditor.Models.Pet
         {
             return JsonSerializer.Serialize(this);
         }
+
+        public override string ToString()
+        {
+            return ToJsonString();
+        }
     }
 }

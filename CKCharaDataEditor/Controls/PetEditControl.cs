@@ -100,7 +100,7 @@ namespace CKCharaDataEditor.Controls
             var options = GetAllPetTalents();
             foreach (var talentControl in GetOrderedTalentControls())
             {
-                talentControl.LoadTalent(options, talentControl.Talent);
+                talentControl.LoadTalent(options, talentControl.Talent, battleType);
             }
         }
 
@@ -179,7 +179,7 @@ namespace CKCharaDataEditor.Controls
             var options = GetAllPetTalents();
             for (int i = 0; i < TalentSlotCount; i++)
             {
-                talentControls[i].LoadTalent(options, talents[i]);
+                talentControls[i].LoadTalent(options, talents[i], _battleType);
             }
         }
 

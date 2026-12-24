@@ -110,15 +110,15 @@ namespace CKCharaDataEditor
 			foreach (string[] words in FixLineFeed(resources, header.Length).Skip(1))
 			{
 				if (words.Length < header.Length || words[0].EndsWith("Desc") ||
-                    !(words[0].StartsWith("Items/") || words[0].StartsWith("PetTalents/") || words[0].StartsWith("Conditions/")))
-					// hack ObjectID.json に存在しないキーは無視してしまうので純粋な翻訳専用の辞書が要る
+                    !(words[0].StartsWith("Items/") /*|| words[0].StartsWith("PetTalents/") || words[0].StartsWith("Conditions/")*/))
+					// hack　冗長な翻訳取得処理が多いので、元の翻訳取得から、アイテム用と、それい以外を同時に作るようにする
                     continue;
 				string key = words[0]["Items/".Length..].Replace("Desc", string.Empty);
 				if (objectIds.TryGetValue(key, out int id))
 					translations.Add(id, words[japaneseColumnIndex]);
 			}
 
-			// 例外的に、別アイテムの翻訳リソースを共有する。
+			// 例外的に、翻訳が重複する別アイテムのをIDで共有する。
 			(int id, string key, int originId)[] remadeItems = [(5502, "GiantMushroom2", 5501), (5503, "AmberLarva2", 5607)];
 			foreach (var item in remadeItems)
 			{
@@ -129,6 +129,28 @@ namespace CKCharaDataEditor
 			return new ItemCatalogCollection(objectIds.Select(pair => new ItemCatalog(
 				pair.Value, pair.Key, translations.GetValueOrDefault(pair.Value, string.Empty))));
 		}
+
+		/// <summary>
+		/// ObjectId.jsonに依存しない辞書
+		/// </summary>
+		/// <param name="installPath"></param>
+		/// <returns></returns>
+		/// <exception cref="InvalidDataException"></exception>
+		public static IReadOnlyDictionary<string, string> CreateAllTranslation(string installPath)
+		{
+            string originLocalizationPath = Path.Combine(installPath, @"localization\Localization.csv");
+            string bundledLocalizationPath = Path.Combine(Directory.GetCurrentDirectory(), "Resources", "Localization.csv");
+            string localizationPath = File.Exists(originLocalizationPath) ? originLocalizationPath : bundledLocalizationPath;
+            List<string[]> resources = File.ReadAllLines(localizationPath)
+                .Select(line => line.Split('\t')).ToList();
+            string[] header = resources.First();
+            int japaneseColumnIndex = Array.IndexOf(header, "Japanese");
+            if (japaneseColumnIndex < 0)
+                throw new InvalidDataException($"Japanese column not found in {localizationPath}");
+            return FixLineFeed(resources, header.Length).Skip(1)
+                .Where(words => words.Length >= header.Length)
+                .ToDictionary(words => words[0], words => words[japaneseColumnIndex]);
+        }
 
         /// <summary>
         /// リソースファイル中の無意味な改行コードの混入を修正します。

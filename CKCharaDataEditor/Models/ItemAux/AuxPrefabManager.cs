@@ -29,7 +29,10 @@ namespace CKCharaDataEditor.Models.ItemAux
             return Prefabs?.Any(p => p.prefabHash == prefabHash && p.types.Any(t => t.stableTypeHash == stableTypeHash)) ?? false;
         }
 
-        //Addメソッドを利用した無からの作成
+        /// <summary>
+        /// 新規Prefabを作成
+        /// </summary>
+        /// <param name="prefabs"></param>
         public void AddPrefab(IEnumerable<AuxPrefab> prefabs)
         {
             Prefabs?.AddRange(prefabs);
@@ -136,7 +139,7 @@ namespace CKCharaDataEditor.Models.ItemAux
             var prefabs = new List<AuxPrefab>();
             var petNameStable = new AuxStableType(AuxHash.ItemNameHash, [petName]);
             prefabs.Add(new AuxPrefab(AuxHash.ItemNameGroupHash, [petNameStable]));
-            var petColorStable = new AuxStableType(AuxHash.PetColorNewHash, [color.ToString()]);
+            var petColorStable = new AuxStableType(AuxHash.PetColorNewHash, [color.ToString()]);    //hack 旧形式のままであるため修正の必要あり
             var petTalentsStable = new AuxStableType(AuxHash.PetTalentsNewHash, talents.Select(t => t.ToJsonString()));
             prefabs.Add(new AuxPrefab(AuxHash.PetGroupHash, [petColorStable, petTalentsStable]));
             return new AuxPrefabManager(prefabs);

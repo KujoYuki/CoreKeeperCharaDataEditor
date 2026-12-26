@@ -50,7 +50,7 @@ namespace CKCharaDataEditor.Forms
             InitCookedCategory();
             rarityComboBox.SelectedIndex = 0;
             InitCattleCategory();
-            petEditControl.LoadPetKind(_fileManager.ItemCatalog);
+            petEditControl.LoadPetKind();
             petEditControl.PetItem = Pet.Default;
             if (_fileManager.CharacterFilePaths.Count > 0)
             {
@@ -844,7 +844,7 @@ namespace CKCharaDataEditor.Forms
             {
                 _fileManager.SaveFolder = settingsForm.SaveFolderPath;
                 _fileManager.InstallFolder = settingsForm.InstallFolderPath;
-                petEditControl.LoadPetKind(_fileManager.ItemCatalog);
+                petEditControl.LoadPetKind();
                 if (_fileManager.CharacterFilePaths.Count > 0)
                 {
                     LoadSlots(_fileManager.CharacterFilePaths[0].FullName);

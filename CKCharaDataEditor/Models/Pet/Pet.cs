@@ -22,6 +22,14 @@ namespace CKCharaDataEditor.Models.Pet
             }
         }
 
+        public PetBattleType BattleType
+        {
+            get
+            {
+                return PetResource.BattleType[Type];
+            }
+        }
+
         public int Exp
         {
             get
